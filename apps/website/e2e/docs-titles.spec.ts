@@ -2,7 +2,9 @@ import { expect, test } from 'playwright/test';
 
 const basePath = process.env.SITE_BASE_PATH ?? '';
 
-test('uses frontmatter for the page title and configured titles for the sidebar', async ({ page }) => {
+test('uses frontmatter for the page title and configured titles for the sidebar', async ({
+	page
+}) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto(`${basePath}/docs/router/miscellaneous/faq`);
 

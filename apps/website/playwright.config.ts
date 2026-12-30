@@ -15,14 +15,14 @@ export default defineConfig({
 	workers: 1,
 	timeout: 60_000,
 	use: {
-		baseURL: 'http://127.0.0.1:4174',
+		baseURL: 'http://localhost:5173',
 		browserName: 'chromium',
 		headless: true
 	},
 	webServer: {
-		command: 'bun run dev --host 127.0.0.1 --port 4174',
-		url: `http://127.0.0.1:4174${process.env.SITE_BASE_PATH ?? ''}/`,
+		command: 'bun run dev --host localhost --port 5173',
+		url: `http://localhost:5173${process.env.SITE_BASE_PATH ?? ''}/`,
 		timeout: 120_000,
-		reuseExistingServer: false
+		reuseExistingServer: !process.env.CI
 	}
 });

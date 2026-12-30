@@ -70,7 +70,8 @@ export function parseFileTree(source: string, options = '{}'): FileTreeEntry[] {
 			if (option === 'disabled') {
 				entry.disabled = true;
 			} else {
-				if (!entry.folder) throw new Error(`File tree path in "open" must be a folder: ${path}`);
+				if (!entry.folder)
+					throw new Error(`File tree path in "open" must be a folder: ${path}`);
 				const segments = path.split('/');
 				for (let length = 1; length <= segments.length; length++) {
 					entriesByPath.get(segments.slice(0, length).join('/'))!.open = true;

@@ -54,6 +54,7 @@ Wrap the trigger and content in `SearchDialogProvider` and supply groups of item
 | `defaultResults` | `ComponentProps<typeof import('@repo/ui/search-dialog').SearchDialogContent>['defaultResults']` | Snippets for the corresponding result states.     | —       |
 | `results`        | `ComponentProps<typeof import('@repo/ui/search-dialog').SearchDialogContent>['results']`        | Snippets for the corresponding result states.     | —       |
 | `empty`          | `Snippet`                                                                                       | Snippets for the corresponding result states.     | —       |
+| `status`         | `Snippet`                                                                                       | Status displayed above the results.               | —       |
 | `item`           | `ComponentProps<typeof import('@repo/ui/search-dialog').SearchDialogContent>['item']`           | Customizes result links in the default hierarchy. | —       |
 | `groupAction`    | `ComponentProps<typeof import('@repo/ui/search-dialog').SearchDialogContent>['groupAction']`    | Customizes associated group header actions.       | —       |
 
@@ -64,6 +65,8 @@ Descendants can call `getSearch()` during initialization to access the active se
 `SearchDialogLink` accepts a `class` prop merged with its default styles using `cn`, allowing custom result snippets to style links directly.
 
 Groups can contain `subGroups`, an `associatedItem` link, and `keywords` inherited by descendants. Give sibling groups distinct `id` values when their titles may match; otherwise the title serves as the ID. Item hrefs must be unique across the index. Results appear in an initially expanded tree; groups can be collapsed, and searching opens matching branches without changing the browsing expansion state.
+
+Items may provide plain-text `content` for full-text search. Browsing shows the description; a content match shows a snippet around the match when the description does not match.
 
 `SearchDialogContent` accepts an `item` snippet for custom result links and a `groupAction` snippet for an associated item's header action. Spread the provided `props` onto the link or control so tree focus and keyboard navigation work. Without `groupAction`, the associated item appears as a result inside its group.
 

@@ -3,6 +3,8 @@
 	import { cn } from '@repo/ui';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
+	import { appConfig } from '#lib/shared/config/app/app.config.js';
+
 	import LogoWithText from './logo-with-text.svelte';
 	import Logo from './logo.svelte';
 
@@ -16,6 +18,8 @@
 		showText = true,
 		class: className,
 		textClass,
+		'aria-label': ariaLabel,
+		'aria-labelledby': ariaLabelledby,
 		...restProps
 	}: Props = $props();
 </script>
@@ -24,8 +28,10 @@
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 <a
 	{href}
+	aria-label={ariaLabel ?? (ariaLabelledby ? undefined : appConfig.name)}
+	aria-labelledby={ariaLabelledby}
 	class={cn(
-		'group text-primary hover:text-foreground focus-visible:text-foreground rounded px-2 py-1 transition-all active:translate-y-px',
+		'group text-primary flex items-center justify-center rounded p-1.5 transition-[box-shadow,translate] active:translate-y-px',
 		className
 	)}
 	{...restProps}

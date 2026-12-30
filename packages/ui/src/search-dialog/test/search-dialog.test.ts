@@ -43,9 +43,55 @@ it('opens and filters grouped results through the exported dialog components', a
 	expect(screen.getByRole('dialog')).not.toBeNull();
 	expect(screen.getByRole('treeitem', { name: /Settings/ })).not.toBeNull();
 
-	await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'profile' } });
+	await fireEvent.input(screen.getByRole('searchbox'), {
+		target: { value: 'profile' }
+	});
 	expect(screen.getByRole('treeitem', { name: /Profile/ })).not.toBeNull();
 	expect(screen.queryByRole('treeitem', { name: /Settings/ })).toBeNull();
+});
+
+it('uses tree-styled links and highlights titles and two-line descriptions', async () => {
+	render(Fixture);
+	await fireEvent.click(screen.getByRole('button', { name: /Search/ }));
+	await fireEvent.input(screen.getByRole('searchbox'), {
+		target: { value: 'profile' }
+	});
+
+	const result = screen.getByRole('treeitem', { name: /Profile/ });
+	expect(result.tagName).toBe('A');
+	expect(result.getAttribute('href')).toBe('/profile');
+	expect(result.getAttribute('data-slot')).toBe('tree-button');
+	expect(result.classList.contains('hover:bg-muted')).toBe(true);
+	expect(result.parentElement?.classList.contains('mb-4')).toBe(true);
+	expect(result.querySelector('[aria-hidden="true"]')?.textContent).toBe('P');
+	expect(
+		result
+			.querySelector('[aria-hidden="true"]')
+			?.classList.contains('size-[var(--tree-icon-size,1rem)]')
+	).toBe(true);
+	expect(result.getAttribute('class')).toContain('var(--tree-icon-size');
+	expect(result.parentElement?.getAttribute('class')).toContain('var(--tree-level)');
+	expect(result.querySelectorAll('mark')).toHaveLength(2);
+	expect(result.querySelector('.line-clamp-2 mark')?.textContent).toBe('profile');
+	const description = result.querySelector('.line-clamp-2');
+	const header = description?.previousElementSibling;
+	expect(header?.contains(result.querySelector('[aria-hidden="true"]'))).toBe(true);
+	expect(header?.textContent).toContain('Profile');
+});
+
+it('adds space after direct items before nested groups', async () => {
+	render(Fixture);
+	await fireEvent.click(screen.getByRole('button', { name: /Search/ }));
+	expect(
+		screen
+			.getByRole('treeitem', { name: /Browse documents/ })
+			.parentElement?.classList.contains('mb-4')
+	).toBe(false);
+	expect(
+		screen
+			.getByRole('treeitem', { name: /Document reference/ })
+			.parentElement?.classList.contains('mb-4')
+	).toBe(true);
 });
 
 it('opens via the shortcut and passes the live search instance to onInit', async () => {
@@ -72,7 +118,9 @@ it('can leave the keyboard shortcut to app-level registration', async () => {
 it('does not handle a shortcut already prevented by a descendant', async () => {
 	render(Fixture);
 	const trigger = screen.getByRole('button', { name: /Search/ });
-	trigger.addEventListener('keydown', (event) => event.preventDefault(), { once: true });
+	trigger.addEventListener('keydown', (event) => event.preventDefault(), {
+		once: true
+	});
 
 	await fireEvent.keyDown(trigger, { key: 'k', ctrlKey: true });
 
@@ -154,7 +202,9 @@ it('preserves collapsed browsing groups while reopening matches during search', 
 
 	const searchbox = screen.getByRole('searchbox');
 	await fireEvent.input(searchbox, { target: { value: 'profile' } });
-	expect(screen.getByRole('treeitem', { name: 'Pages' }).getAttribute('aria-expanded')).toBe('true');
+	expect(screen.getByRole('treeitem', { name: 'Pages' }).getAttribute('aria-expanded')).toBe(
+		'true'
+	);
 	expect(screen.getByRole('treeitem', { name: /Profile/ })).not.toBeNull();
 
 	await fireEvent.input(searchbox, { target: { value: '' } });

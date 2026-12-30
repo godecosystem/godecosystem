@@ -1,34 +1,29 @@
 <script lang="ts">
-	import { onNavigate } from "$app/navigation";
-	import { resolve } from "$app/paths";
-	import { page } from "$app/state";
-	import MenuIcon from "@lucide/svelte/icons/menu";
-	import { Button } from "@repo/ui/button";
-	import * as NavigationMenu from "@repo/ui/navigation-menu";
-	import * as SearchDialog from "@repo/ui/search-dialog";
-	import { Separator } from "@repo/ui/separator";
-	import * as Sheet from "@repo/ui/sheet";
-	import * as Sidebar from "@repo/ui/sidebar";
+	import { onNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import MenuIcon from '@lucide/svelte/icons/menu';
+	import { Button } from '@repo/ui/button';
+	import * as NavigationMenu from '@repo/ui/navigation-menu';
+	import * as SearchDialog from '@repo/ui/search-dialog';
+	import { Separator } from '@repo/ui/separator';
+	import * as Sheet from '@repo/ui/sheet';
+	import * as Sidebar from '@repo/ui/sidebar';
 
-	import { LogoLink } from "#lib/client/components/logo/index.js";
-	import MobileSidebarItem from "#lib/client/components/mobile-sidebar-item/mobile-sidebar-item.svelte";
-	import { ThemeToggleButton } from "#lib/client/components/theme-toggle-button/index.ts";
-	import { getMobileSidebarState } from "#lib/client/contexts/mobile-sidebar-context.svelte.js";
-	import { getLucideIcon } from "#lib/client/contexts/route-context.svelte.js";
-	import type {
-		RoutePath,
-		SidebarItem,
-	} from "#lib/shared/route-data/index.js";
+	import { LogoLink } from '#lib/client/components/logo/index.js';
+	import MobileSidebarItem from '#lib/client/components/mobile-sidebar-item/mobile-sidebar-item.svelte';
+	import { ThemeToggleButton } from '#lib/client/components/theme-toggle-button/index.ts';
+	import { getMobileSidebarState } from '#lib/client/contexts/mobile-sidebar-context.svelte.js';
+	import { getLucideIcon } from '#lib/client/contexts/route-context.svelte.js';
+	import type { RoutePath, SidebarItem } from '#lib/shared/route-data/index.js';
 
 	let mobileMenuOpen = $state(false);
 	const mobileSidebarState = getMobileSidebarState();
-	const activePath = $derived(
-		page.route.id?.replace(/\/\([^/]+\)/g, "") || "/",
-	);
+	const activePath = $derived(page.route.id?.replace(/\/\([^/]+\)/g, '') || '/');
 
 	function isActive(href: RoutePath, path?: string): boolean {
 		return path
-			? page.url.pathname.replace(/\/$/, "") === path.replace(/\/$/, "")
+			? page.url.pathname.replace(/\/$/, '') === path.replace(/\/$/, '')
 			: activePath === href;
 	}
 
@@ -37,29 +32,20 @@
 	});
 </script>
 
-{#snippet sectionContent(section: Extract<SidebarItem, { type: "section" }>)}
-	<ul
-		class={[
-			"grid gap-2 p-2",
-			section.items.length > 1 ? "grid-cols-2" : "",
-		]}
-	>
+{#snippet sectionContent(section: Extract<SidebarItem, { type: 'section' }>)}
+	<ul class={['grid gap-2 p-2', section.items.length > 1 ? 'grid-cols-2' : '']}>
 		{#each section.items as item (item)}
-			{#if item.type === "route"}
+			{#if item.type === 'route'}
 				{@const Icon = getLucideIcon(item.route.icon)}
 				<li>
 					<NavigationMenu.ContentLink
-						href={item.route.path ??
-							resolve(item.route.href.slice(1))}
+						href={item.route.path ?? resolve(item.route.href.slice(1))}
 						active={isActive(item.route.href, item.route.path)}
-						class="flex-col items-start gap-1 h-full"
+						class="h-full flex-col items-start gap-1"
 					>
 						<div class="flex items-center gap-2 font-medium">
 							{#if Icon}
-								<Icon
-									class="size-3.5 shrink-0"
-									aria-hidden="true"
-								/>
+								<Icon class="size-3.5 shrink-0" aria-hidden="true" />
 							{/if}
 							{item.route.title}
 						</div>
@@ -104,11 +90,9 @@
 	</ul>
 {/snippet}
 
-<nav
-	class="h-header-height container flex items-center justify-between gap-3 px-3"
->
+<nav class="h-header-height container flex items-center justify-between gap-3 px-3">
 	<div class="flex items-center justify-start gap-3">
-		<LogoLink showText={true} textClass="hidden lg:block" />
+		<LogoLink textClass="hidden lg:block" />
 
 		<NavigationMenu.Root
 			aria-label="Main navigation"
@@ -119,34 +103,24 @@
 			<NavigationMenu.List>
 				{#each page.data.headerNavigationItems as item (item)}
 					{@const Icon = getLucideIcon(
-						item.type === "route" ? item.route.icon : item.icon,
+						item.type === 'route' ? item.route.icon : item.icon
 					)}
 					<NavigationMenu.Item>
-						{#if item.type === "route"}
+						{#if item.type === 'route'}
 							<NavigationMenu.Link
-								href={item.route.path ??
-									resolve(item.route.href.slice(1))}
-								active={isActive(
-									item.route.href,
-									item.route.path,
-								)}
+								href={item.route.path ?? resolve(item.route.href.slice(1))}
+								active={isActive(item.route.href, item.route.path)}
 								class="gap-2"
 							>
 								{#if Icon}
-									<Icon
-										class="size-4 shrink-0"
-										aria-hidden="true"
-									/>
+									<Icon class="size-4 shrink-0" aria-hidden="true" />
 								{/if}
 								{item.route.title}
 							</NavigationMenu.Link>
 						{:else}
 							<NavigationMenu.Trigger>
 								{#if Icon}
-									<Icon
-										class="size-4 shrink-0"
-										aria-hidden="true"
-									/>
+									<Icon class="size-4 shrink-0" aria-hidden="true" />
 								{/if}
 								{item.title}
 							</NavigationMenu.Trigger>
@@ -178,12 +152,10 @@
 <Sheet.Root bind:open={mobileMenuOpen}>
 	<Sheet.Content side="right">
 		<Sidebar.Header class="bg-card flex-row gap-4 border-b p-3">
-			<LogoLink showText={false} />
+			<LogoLink class="text-2xl" showText={false} />
 
 			<div class="ml-auto flex items-center gap-1">
-				<SearchDialog.MobileTrigger
-					onclick={() => (mobileMenuOpen = false)}
-				/>
+				<SearchDialog.MobileTrigger onclick={() => (mobileMenuOpen = false)} />
 				<ThemeToggleButton />
 				<Separator orientation="vertical" class="mx-1 h-6" />
 				<Sheet.Close />
@@ -193,10 +165,7 @@
 			<Sidebar.Group>
 				<Sidebar.Menu class="gap-3">
 					{#each page.data.mobileSidebarItems as item (item)}
-						<MobileSidebarItem
-							{item}
-							openStates={mobileSidebarState}
-						/>
+						<MobileSidebarItem {item} openStates={mobileSidebarState} />
 					{/each}
 				</Sidebar.Menu>
 			</Sidebar.Group>

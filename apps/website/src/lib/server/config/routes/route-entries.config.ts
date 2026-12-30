@@ -10,7 +10,9 @@ export const routeEntries: Partial<Record<RoutePath, () => { title: string; path
 			tab.pages.map((doc) => ({
 				title: `${tab.title}: ${doc.title}`,
 				path: new URL(
-					resolve('/(app)/docs/[...slug]', { slug: [tab.slug, doc.slug].filter(Boolean).join('/') }),
+					resolve('/(app)/docs/[...slug]', {
+						slug: [tab.slug, doc.slug].filter(Boolean).join('/')
+					}),
 					getRequestEvent().url
 				).pathname
 			}))

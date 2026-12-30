@@ -24,18 +24,34 @@ export function remarkSteps() {
 					continue;
 				}
 				const list = node.children[index + 1];
-				if (child.value || child.meta || list?.type !== 'list' || !list.ordered || !list.children.length) {
+				if (
+					child.value ||
+					child.meta ||
+					list?.type !== 'list' ||
+					!list.ordered ||
+					!list.children.length
+				) {
 					throw new Error('Steps marker must precede a non-empty ordered list');
 				}
 				const steps: MdxJsxFlowElement[] = list.children.map((item) => {
 					const first = item.children[0];
-					const title = first?.type === 'paragraph' && first.children.length === 1
-						? first.children[0]
-						: undefined;
-					if (title?.type !== 'strong' || title.children.some((part) => part.type !== 'text' && part.type !== 'inlineCode')) {
-						throw new Error('Each step must begin with a bold title in its own paragraph');
+					const title =
+						first?.type === 'paragraph' && first.children.length === 1
+							? first.children[0]
+							: undefined;
+					if (
+						title?.type !== 'strong' ||
+						title.children.some(
+							(part) => part.type !== 'text' && part.type !== 'inlineCode'
+						)
+					) {
+						throw new Error(
+							'Each step must begin with a bold title in its own paragraph'
+						);
 					}
-					const text = title.children.map((part) => 'value' in part ? part.value : '').join('');
+					const text = title.children
+						.map((part) => ('value' in part ? part.value : ''))
+						.join('');
 					if (!text.trim()) throw new Error('Step titles must not be empty');
 					return {
 						type: 'mdxJsxFlowElement',
@@ -48,9 +64,16 @@ export function remarkSteps() {
 				const component: MdxJsxFlowElement = {
 					type: 'mdxJsxFlowElement',
 					name: 'Steps',
-					attributes: list.start == null ? [] : [
-						{ type: 'mdxJsxAttribute', name: 'start', value: String(list.start) }
-					],
+					attributes:
+						list.start == null
+							? []
+							: [
+									{
+										type: 'mdxJsxAttribute',
+										name: 'start',
+										value: String(list.start)
+									}
+								],
 					children: steps,
 					position: list.position
 				};

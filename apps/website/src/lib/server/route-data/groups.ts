@@ -15,6 +15,7 @@ export function getRouteMetadata(
 	return {
 		href,
 		title: route.title,
+		...(route.seo !== undefined ? { seo: route.seo } : {}),
 		description: route.description,
 		keywords: route.keywords,
 		image: route.image,

@@ -8,12 +8,25 @@
 
 	type Props = {
 		textClass?: string;
-	} & HTMLAttributes<HTMLDivElement>;
+	} & HTMLAttributes<HTMLSpanElement>;
 
 	let { class: className, textClass, ...restProps }: Props = $props();
 </script>
 
-<div class={cn('flex items-center gap-2', className)} {...restProps}>
-	<Logo />
-	<span class={cn('truncate text-xl font-bold', textClass)}>{appConfig.name}</span>
-</div>
+<span
+	class={cn('inline-flex items-center text-2xl leading-none font-bold', className)}
+	{...restProps}
+>
+	<span class="sr-only">{appConfig.name}</span>
+	<span aria-hidden="true" class="inline-flex items-center gap-1 whitespace-nowrap">
+		<Logo
+			class="group-hover:bg-foreground group-focus-visible:bg-foreground transition-[background-color]"
+		/>
+		<span
+			class={cn(
+				'group-hover:text-foreground group-focus-visible:text-foreground transition-[color]',
+				textClass
+			)}>{appConfig.name.slice(1)}</span
+		>
+	</span>
+</span>

@@ -27,6 +27,7 @@ export type IndexData<Href extends string = string> = {
 	group: string;
 	title: string;
 	description: string;
+	content?: string;
 	keywords?: string[];
 };
 
@@ -95,7 +96,7 @@ export class Search<Href extends string = string> {
 				tokenize: 'full',
 				document: {
 					id: 'href',
-					index: ['group', 'title', 'description', 'keywords']
+					index: ['group', 'title', 'description', 'content', 'keywords']
 				}
 			}),
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Private index snapshot, rebuilt wholesale.
@@ -129,6 +130,7 @@ export class Search<Href extends string = string> {
 					href: item.href,
 					title: item.title,
 					description: item.description,
+					content: item.content ?? '',
 					group: path.join(' '),
 					keywords: [...new SvelteSet([...(item.keywords ?? []), ...keywords])]
 				});
@@ -196,18 +198,24 @@ export class Search<Href extends string = string> {
 				...group.items.map((item) => rank(item.href)),
 				...[...group.subGroups.values()].map(groupRank)
 			);
-		const formatItem = (item: Omit<ItemInputData<Href>, 'group'>, keywords: string[]) => ({
-			...item,
-			...(item.keywords || keywords.length
-				? { keywords: [...new SvelteSet([...(item.keywords ?? []), ...keywords])] }
-				: {}),
-			description: stripContent(item.description, {
-				...this.#stripContentOptions,
-				...(queries.length
-					? { match: this.getSnippetMatch(item.description, queries) }
-					: {})
-			})
-		});
+		const formatItem = (item: Omit<ItemInputData<Href>, 'group'>, keywords: string[]) => {
+			const includesQuery = (text: string) =>
+				queries.some((query) => text.toLowerCase().includes(query.toLowerCase()));
+			const snippet =
+				item.content && !includesQuery(item.description) && includesQuery(item.content)
+					? item.content
+					: item.description;
+			return {
+				...item,
+				...(item.keywords || keywords.length
+					? { keywords: [...new SvelteSet([...(item.keywords ?? []), ...keywords])] }
+					: {}),
+				description: stripContent(snippet, {
+					...this.#stripContentOptions,
+					...(queries.length ? { match: this.getSnippetMatch(snippet, queries) } : {})
+				})
+			};
+		};
 		const collect = (
 			groups: GroupInputData<Href>[],
 			inheritedKeywords: string[] = []

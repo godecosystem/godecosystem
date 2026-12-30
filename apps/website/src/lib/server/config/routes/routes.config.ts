@@ -3,19 +3,24 @@ import type { RouteDefinition, RouteGroupDefinition } from '../../route-data';
 export const routeDefinitions = {
 	'/': {
 		title: 'Home',
-		description: 'A clean starting point for your next web application.',
+		description: 'Explore Godecosystem addons and templates for building Godot projects.',
+		seo: {
+			title: 'Godot Addons and Documentation',
+			description:
+				'Discover Godot addons for routing, settings, commands, UI, and Git versioning.'
+		},
 		icon: 'House',
 		access: 'public'
 	},
 	'/docs': {
 		title: 'Documentation',
-		description: 'Explore the documentation.',
+		description: 'Browse guides and reference documentation for Godeco Godot addons.',
 		icon: 'Book',
 		access: 'public'
 	},
 	'/docs/[...slug]': {
 		title: 'Addon documentation',
-		description: 'Explore the addon documentation.',
+		description: 'Explore guides and reference documentation for Godeco Godot addons.',
 		icon: 'Book',
 		access: 'public'
 	},
@@ -35,6 +40,6 @@ export const routeGroupDefinitions = {
 	Documentation: {
 		icon: 'Book',
 		href: '/docs',
-		routes: ['/docs/[...slug]'],
+		routes: ['/docs/[...slug]']
 	}
 } as const satisfies RouteGroupDefinition<keyof typeof routeDefinitions>;

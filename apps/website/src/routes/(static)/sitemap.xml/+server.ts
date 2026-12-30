@@ -1,20 +1,26 @@
+import { getDocSlugs } from '#lib/server/addon-docs/index.js';
 import { routeDefinitions } from '#lib/server/config/routes/routes.config.ts';
 import { getAbsoluteSiteUrl } from '#lib/server/config/site-url.ts';
 import { isSeoRoute } from '#lib/server/route-data/seo.ts';
+import type { RouteDefinition } from '#lib/server/route-data/types.js';
 
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
 
 export const GET = (() => {
-	const urls = Object.entries(routeDefinitions)
-		.filter(([path, route]) =>
-			isSeoRoute(path, route.access, 'devOnly' in route && route.devOnly)
-		)
-		.map(([path]) => {
-			const location = getAbsoluteSiteUrl(path);
-			return `<url><loc>${escapeXml(location)}</loc></url>`;
-		});
+	const definitions: RouteDefinition = routeDefinitions;
+	const routes = Object.entries(definitions)
+		.filter(([path, route]) => isSeoRoute(path, route.access, route.devOnly))
+		.map(([path]) => path);
+	const docRoute = definitions['/docs/[...slug]'];
+	const docPaths = getDocSlugs()
+		.map(({ slug }) => `/docs/${slug}`)
+		.filter((path) => isSeoRoute(path, docRoute.access, docRoute.devOnly));
+	const urls = [...routes, ...docPaths].map((path) => {
+		const location = getAbsoluteSiteUrl(path);
+		return `<url><loc>${escapeXml(location)}</loc></url>`;
+	});
 
 	const xml = `
 	<?xml version="1.0" encoding="UTF-8" ?>

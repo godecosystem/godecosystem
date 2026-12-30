@@ -21,8 +21,8 @@ export async function getHighlightedLines(
 		...(theme === undefined
 			? {
 					themes: {
-						light: 'github-light',
-						dark: 'github-dark'
+						light: 'github-light-high-contrast',
+						dark: 'github-dark-high-contrast'
 					},
 					defaultColor: 'light-dark()',
 					colorsRendering: 'none'

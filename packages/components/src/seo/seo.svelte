@@ -91,10 +91,7 @@
 		(title ? title + appTitlePrefix : '') + seoCtx.appName + appTitleSuffix
 	);
 
-	// Ensures relative paths like "/og.png" become full URLs for social crawlers
-	const absoluteImage = $derived(
-		image ? (image.startsWith('http') ? image : seoCtx.origin + image) : undefined
-	);
+	const absoluteImage = $derived(image ? new URL(image, url).href : undefined);
 
 	const resolvedSchemaType = $derived(schemaType ?? OG_TO_SCHEMA_MAP[type] ?? 'WebPage');
 

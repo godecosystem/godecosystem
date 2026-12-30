@@ -7,7 +7,11 @@ import type { Plugin } from 'vite';
 
 const VIRTUAL_MODULE_ID = 'virtual:route-icons';
 const RESOLVED_VIRTUAL_MODULE_ID = `\0${VIRTUAL_MODULE_ID}`;
-const ICON_CONFIG_VARIABLES = new Set(['routeDefinitions', 'routeGroupDefinitions', 'docNavigation']);
+const ICON_CONFIG_VARIABLES = new Set([
+	'routeDefinitions',
+	'routeGroupDefinitions',
+	'docNavigation'
+]);
 
 type RouteIconsOptions = {
 	filePaths: string[];
@@ -94,7 +98,9 @@ function generateModuleSource(configPaths: string[]): string {
 		for (const name of getConfiguredIconNames(configSource)) iconNames.add(name);
 	}
 	const canonical = (name: string) =>
-		name.replace(/(^|-)([a-z])/g, (_, _separator: string, letter: string) => letter.toUpperCase());
+		name.replace(/(^|-)([a-z])/g, (_, _separator: string, letter: string) =>
+			letter.toUpperCase()
+		);
 	const unknownIcons = [...iconNames].filter((name) => !lucideIconPaths.has(canonical(name)));
 
 	if (unknownIcons.length > 0) {
@@ -113,7 +119,9 @@ function generateModuleSource(configPaths: string[]): string {
 		...names.map(({ name, path }) => `import ${name} from '@lucide/svelte/icons/${path}';`),
 		`export default { ${[
 			...names.map(({ name }) => name),
-			...[...iconNames].filter((name) => name !== canonical(name)).map((name) => `${JSON.stringify(name)}: ${canonical(name)}`)
+			...[...iconNames]
+				.filter((name) => name !== canonical(name))
+				.map((name) => `${JSON.stringify(name)}: ${canonical(name)}`)
 		].join(', ')} };`
 	].join('\n');
 }
@@ -124,8 +132,8 @@ export function routeIcons(options: RouteIconsOptions): Plugin {
 	return {
 		name: 'route-icons',
 		configResolved(config) {
-			absoluteConfigPaths = options.filePaths.map(
-				(filePath) => path.resolve(config.root, filePath)
+			absoluteConfigPaths = options.filePaths.map((filePath) =>
+				path.resolve(config.root, filePath)
 			);
 		},
 		resolveId(id) {

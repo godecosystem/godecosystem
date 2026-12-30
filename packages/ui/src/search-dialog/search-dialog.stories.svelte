@@ -86,6 +86,27 @@
 </Story>
 
 <Story
+	name="Loading status"
+	args={{
+		groups: [
+			{
+				title: 'Pages',
+				items: [{ href: '#home', title: 'Home', description: 'Go to the home page' }]
+			}
+		]
+	}}
+>
+	<SearchDialogTriggerDesktop />
+	<SearchDialogContent>
+		{#snippet status()}
+			<p class="text-muted-foreground px-4 py-2 text-sm" role="status">
+				Loading search data…
+			</p>
+		{/snippet}
+	</SearchDialogContent>
+</Story>
+
+<Story
 	name="App-managed shortcut"
 	args={{
 		keyboardShortcuts: false

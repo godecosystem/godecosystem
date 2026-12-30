@@ -8,12 +8,13 @@
 	import Highlighter from '../highlighter';
 	import type { ItemInputData } from './search-dialog-context.svelte';
 
-	type Props = Omit<HTMLAttributes<HTMLElement>, 'title' | 'children' | 'class'> & Pick<ItemInputData, 'href' | 'icon' | 'title'> & {
-		children?: Snippet;
-		query?: string;
-		isActive?: boolean;
-		class?: HTMLAttributes<HTMLAnchorElement>['class'];
-	};
+	type Props = Omit<HTMLAttributes<HTMLElement>, 'title' | 'children' | 'class'> &
+		Pick<ItemInputData, 'href' | 'icon' | 'title'> & {
+			children?: Snippet;
+			query?: string;
+			isActive?: boolean;
+			class?: HTMLAttributes<HTMLAnchorElement>['class'];
+		};
 
 	let {
 		href,

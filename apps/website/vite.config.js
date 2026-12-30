@@ -36,9 +36,23 @@ export default defineConfig(({ mode }) => {
 			}),
 			sveltekit({
 				preprocess: vitePreprocess(),
-				adapter: env.GITHUB_PAGES === 'true'
-					? staticAdapter({ fallback: '404.html' })
-					: adapter(),
+				adapter:
+					env.GITHUB_PAGES === 'true'
+						? staticAdapter({ fallback: '404.html' })
+						: adapter(),
+				prerender: {
+					entries: ['*', '/doc-search.json'],
+					handleUnseenRoutes: ({ routes }) => {
+						const unexpected = routes.filter(
+							(route) =>
+								route !== '/(app)/docs/[...slug]' &&
+								route !== '/(app)/docs/[...slug].md'
+						);
+						if (unexpected.length)
+							throw new Error(`Routes not prerendered: ${unexpected.join(', ')}`);
+						console.warn('No addon documentation routes to prerender.');
+					}
+				},
 				paths: { base }
 			})
 		]

@@ -25,6 +25,8 @@
 	--radius-4xl: calc(2rem * var(--radius-ratio));
 	--radius-full: calc(9999px * var(--radius-ratio));
 
+	--radius: var(--radius-sm);
+
 	/* fonts */
 	--font-mono: 'JetBrains Mono', monospace;
 	--font-sans: 'Nunito Sans', sans-serif;
@@ -83,7 +85,7 @@
 @layer base {
 	:root {
 		color-scheme: light;
-		--radius-ratio: 1;
+		--radius-ratio: 0;
 		--corner-curve: 1; /* 1 = round, 2 = squircle */
 	}
 

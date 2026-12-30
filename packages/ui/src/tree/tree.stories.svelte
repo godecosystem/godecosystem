@@ -243,7 +243,10 @@
 
 <Story name="Custom Icons and Indentation">
 	{#snippet template()}
-		<Tree.Root aria-label="Examples" class="w-80 [--tree-indent:1.5rem] [--tree-icon-size:1.25rem]">
+		<Tree.Root
+			aria-label="Examples"
+			class="w-80 [--tree-icon-size:1.25rem] [--tree-indent:1.5rem]"
+		>
 			<Tree.Group id="examples" bind:open={examplesOpen}>
 				<Tree.GroupTrigger>
 					{#if examplesOpen}
@@ -331,7 +334,10 @@
 	{@render renderEntries(entries, false, false)}
 </Story>
 
-<Story name="Custom Animation" args={{ 'aria-label': 'Project files', class: 'w-80 [--tree-leaf-offset:0px]' }}>
+<Story
+	name="Custom Animation"
+	args={{ 'aria-label': 'Project files', class: 'w-80 [--tree-leaf-offset:0px]' }}
+>
 	<Tree.Group id="custom">
 		<Tree.GroupTrigger>Custom animation</Tree.GroupTrigger>
 		<Tree.GroupContent
@@ -343,7 +349,10 @@
 	</Tree.Group>
 </Story>
 
-<Story name="Disabled" args={{ 'aria-label': 'Unavailable files', class: 'w-80 [--tree-leaf-offset:0px]' }}>
+<Story
+	name="Disabled"
+	args={{ 'aria-label': 'Unavailable files', class: 'w-80 [--tree-leaf-offset:0px]' }}
+>
 	<Tree.Group id="unavailable" disabled>
 		<Tree.GroupTrigger><Folder />Unavailable folder</Tree.GroupTrigger>
 		<Tree.GroupContent>

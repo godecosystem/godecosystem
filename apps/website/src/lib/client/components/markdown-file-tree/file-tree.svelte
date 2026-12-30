@@ -4,7 +4,7 @@
 	import Folder from '@lucide/svelte/icons/folder';
 	import * as Tree from '@repo/ui/tree';
 
-	import { parseFileTree, type FileTreeEntry } from '#lib/shared/markdown/file-tree.js';
+	import { type FileTreeEntry, parseFileTree } from '#lib/shared/markdown/file-tree.js';
 
 	let { source, options = '{}' }: { source: string; options?: string } = $props();
 	const id = $props.id();
@@ -17,7 +17,9 @@
 		{#if item.folder}
 			<Tree.Group id={itemId} open={depth === 0 || item.open} disabled={item.disabled}>
 				<Tree.GroupTrigger aria-label={item.name}>
-					<ChevronRight class="transition-transform group-data-[state=open]/tree-trigger:rotate-90" />
+					<ChevronRight
+						class="transition-transform group-data-[state=open]/tree-trigger:rotate-90"
+					/>
 					<Folder />
 					<span>{item.name}</span>
 				</Tree.GroupTrigger>

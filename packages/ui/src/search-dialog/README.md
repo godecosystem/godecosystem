@@ -30,13 +30,17 @@ Wrap the trigger and content in `SearchDialogProvider` and supply groups of item
 </SearchDialogProvider>
 ```
 
-Use the mobile trigger where appropriate. The content renders default and matching results automatically; its `defaultResults`, `results`, and `empty` snippets customize those states. The app should provide `TooltipProvider` from `@repo/ui/tooltip` for tooltip-based search controls. Pass `stripContent` to `SearchDialogProvider` to customize description truncation for both default and matching results.
+Use the mobile trigger where appropriate. The content renders default and matching results automatically; its `defaultResults`, `results`, and `empty` snippets customize those states. The optional `status` snippet appears above results, for example while loading search data. The app should provide `TooltipProvider` from `@repo/ui/tooltip` for tooltip-based search controls. Pass `stripContent` to `SearchDialogProvider` to customize description truncation for both default and matching results.
 
 Descendants can call `getSearch()` during initialization to access the active search instance. If you write a custom provider, use `const search = setSearch({ getOpen, setOpen, getGroups })` to register the context and keep the same instance for local use.
 
 `SearchDialogLink` accepts a `class` prop merged with its default styles using `cn`, allowing custom result snippets to style links directly.
 
 Groups can contain `subGroups`, an `associatedItem` link, and `keywords` inherited by descendants. Give sibling groups distinct `id` values when their titles may match; otherwise the title serves as the ID. Item hrefs must be unique across the index. Results appear in an initially expanded tree; groups can be collapsed, and searching opens matching branches without changing the browsing expansion state.
+
+Default result links use tree row styling, highlight matching titles and descriptions, and clamp descriptions to two lines.
+
+Items may provide plain-text `content` for full-text search. Browsing shows the description; a content match shows a snippet around the match when the description does not match.
 
 `SearchDialogContent` accepts an `item` snippet for custom result links and a `groupAction` snippet for an associated item's header action. Spread the provided `props` onto the link or control so tree focus and keyboard navigation work. Without `groupAction`, the associated item appears as a result inside its group.
 

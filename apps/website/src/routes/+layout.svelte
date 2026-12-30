@@ -1,12 +1,10 @@
 <script lang="ts">
 	import '../app.css';
 	import { onNavigate } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { SEO, setSEOContext } from '@repo/components/seo';
-	import { Badge } from '@repo/ui/badge';
 	import { Button } from '@repo/ui/button';
-	import { Highlighter } from '@repo/ui/highlighter';
 	import * as SearchDialog from '@repo/ui/search-dialog';
 	import * as Tooltip from '@repo/ui/tooltip';
 	import { ModeWatcher } from 'mode-watcher';
@@ -27,7 +25,7 @@
 	setHeaderContext();
 
 	setSEOContext({
-		origin: page.url.origin,
+		origin: appConfig.origin,
 		appName: appConfig.name,
 		getPathname: () => page.url.pathname
 	});
@@ -38,6 +36,47 @@
 
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
+	let docSearchTexts = $state<Record<string, string> | null>(null);
+	let docSearchStatus = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
+
+	function isSearchTexts(value: unknown): value is Record<string, string> {
+		return (
+			typeof value === 'object' &&
+			value !== null &&
+			!Array.isArray(value) &&
+			Object.values(value).every((item) => typeof item === 'string')
+		);
+	}
+
+	async function loadDocSearchTexts() {
+		if (docSearchStatus === 'loading') return;
+		docSearchStatus = 'loading';
+		try {
+			const response = await fetch(resolve('/(static)/doc-search.json'));
+			if (!response.ok) throw new Error(`Search data request failed: ${response.status}`);
+			const result: unknown = await response.json();
+			if (!isSearchTexts(result)) throw new Error('Invalid documentation search data.');
+			for (const tab of data.docSearchGroups) {
+				for (const item of [
+					...tab.items,
+					...tab.subGroups.flatMap((group) => group.items)
+				]) {
+					if (!Object.hasOwn(result, item.href)) {
+						throw new Error(`Missing search text for "${item.href}".`);
+					}
+				}
+			}
+			docSearchTexts = result;
+			docSearchStatus = 'ready';
+		} catch (error) {
+			console.error('Could not load documentation search data:', error);
+			docSearchStatus = 'error';
+		}
+	}
+
+	$effect(() => {
+		if (searchOpen && docSearchStatus === 'idle') void loadDocSearchTexts();
+	});
 
 	onNavigate(({ shallow }) => {
 		if (shallow) return;
@@ -46,50 +85,84 @@
 		searchQuery = '';
 	});
 
+	function resolveDocIcons(items: LayoutProps['data']['docSearchGroups'][number]['items']) {
+		return items.map((item) => ({
+			...item,
+			icon: getLucideIcon(item.icon),
+			...(docSearchTexts ? { content: docSearchTexts[item.href] } : {})
+		}));
+	}
+
 	let searchGroups = $derived(
 		routeContext.getAllGroups().map((group) => {
-			const searchGroup = toSearchGroup(group, routeContext.routes);
+			const searchGroup = toSearchGroup(
+				group,
+				routeContext.routes,
+				(route) => route.path ?? resolve(route.href.slice(1))
+			);
 			if (group.title !== 'Documentation') return searchGroup;
 			return {
 				...searchGroup,
 				items: [],
 				subGroups: data.docSearchGroups.map((tab) => ({
 					...tab,
-					icon: getLucideIcon(tab.icon)
+					icon: getLucideIcon(tab.icon),
+					items: resolveDocIcons(tab.items),
+					subGroups: tab.subGroups.map((group) => ({
+						...group,
+						icon: getLucideIcon(group.icon),
+						items: resolveDocIcons(group.items)
+					}))
 				}))
 			};
 		})
 	);
 </script>
 
-{#if routeContext.activeRoute}
+{#if page.route.id !== '/(app)/docs/[...slug]' && routeContext.activeRoute}
 	<SEO
-		title={page.route.id === '/(app)/docs/[...slug]' && page.data.tab && typeof page.data.title === 'string'
-			? `${page.data.tab.title}: ${page.data.title}`
-			: routeContext.activeRoute.title}
-		description={page.route.id === '/(app)/docs/[...slug]'
-			? page.data.description
-			: routeContext.activeRoute.description}
+		title={routeContext.activeRoute.seo?.title ?? routeContext.activeRoute.title}
+		description={routeContext.activeRoute.seo?.description ??
+			routeContext.activeRoute.description}
+		image={asset('og.png')}
+		imageAlt="Godecosystem - Godot addons and documentation"
+		schemaType="WebPage"
 	/>
 {/if}
 
 <ModeWatcher />
 
-{#snippet SearchDialogTags(tags?: string[], query = '')}
-	{#if tags?.length}
-		<div class="flex flex-wrap gap-1">
-			{#each tags as tag (tag)}
-				<Badge variant="outline" class="gap-0">
-					<Highlighter text={tag} {query} />
-				</Badge>
-			{/each}
-		</div>
-	{/if}
-{/snippet}
-
 <Tooltip.Provider>
 	<SearchDialog.Provider bind:open={searchOpen} groups={searchGroups}>
 		<SearchDialog.Content bind:query={searchQuery}>
+			{#snippet status()}
+				{#if docSearchStatus === 'loading'}
+					<p class="text-muted-foreground px-4 py-2 text-sm" role="status">
+						Loading documentation search…
+					</p>
+				{:else if docSearchStatus === 'error'}
+					<div
+						class="flex items-center justify-between gap-2 px-4 py-2 text-sm"
+						role="alert"
+					>
+						<span>Documentation content search could not be loaded.</span>
+						<Button variant="outline" size="sm" onclick={loadDocSearchTexts}
+							>Retry</Button
+						>
+					</div>
+				{/if}
+			{/snippet}
+			{#snippet empty()}
+				<p class="text-muted-foreground py-4 text-center">
+					{#if docSearchStatus === 'loading'}
+						Searching documentation…
+					{:else if docSearchStatus === 'error'}
+						No matching titles or descriptions.
+					{:else}
+						No results found.
+					{/if}
+				</p>
+			{/snippet}
 			{#snippet groupAction({ item, title, props })}
 				<Button
 					{...props}
@@ -101,24 +174,6 @@
 				>
 					View All
 				</Button>
-			{/snippet}
-			{#snippet item({ item, query, props })}
-				<SearchDialog.Link
-					{...props}
-					href={routeContext.getRoute(item.href)?.path ?? resolve(item.href.slice(1))}
-					icon={item.icon}
-					title={item.title}
-					{query}
-					isActive={routeContext.isActiveRoute(item.href)}
-					class={[props.class, 'bg-card focus-visible:bg-card bg-linear-to-br']}
-				>
-					{#if item.description}
-						<p class="text-muted-foreground">
-							<Highlighter text={item.description} {query} />
-						</p>
-					{/if}
-					{@render SearchDialogTags(item.keywords, query)}
-				</SearchDialog.Link>
 			{/snippet}
 		</SearchDialog.Content>
 		{@render children?.()}

@@ -45,7 +45,7 @@
 			...mergedProps,
 			'data-active': hasActive,
 			class: cn(
-				'hover:text-foreground data-[state=open]:text-foreground focus-visible:text-foreground h-9 px-3 transition-[color,box-shadow]',
+				'hover:text-foreground hover:bg-muted data-[state=open]:text-foreground focus-visible:text-foreground h-9 px-3 transition-[opacity,margin,background-color,color,box-shadow]',
 				mergedProps.class
 			)
 		};

@@ -28,7 +28,9 @@ export function prepareFileTrees(source: string): string {
 					lines[next] = '';
 					if (end >= 0) {
 						if (part.slice(end + 3).trim()) {
-							throw new Error(`File tree options on line ${start + 1} must be a standalone comment`);
+							throw new Error(
+								`File tree options on line ${start + 1} must be a standalone comment`
+							);
 						}
 						closed = true;
 						next++;
@@ -41,9 +43,13 @@ export function prepareFileTrees(source: string): string {
 			}
 			const opening = openingFence.exec(lines[next]?.replace(/\r$/, '') ?? '');
 			if (!opening || opening[2].trim() !== 'text') {
-				throw new Error(`File tree marker on line ${index + 1} must precede a text code block`);
+				throw new Error(
+					`File tree marker on line ${index + 1} must precede a text code block`
+				);
 			}
-			lines[index] = found ? '' : '\nimport { FileTree as GodecoFileTree } from "@godeco/docs-file-tree";\n';
+			lines[index] = found
+				? ''
+				: '\nimport { FileTree as GodecoFileTree } from "@godeco/docs-file-tree";\n';
 			lines[next] = lines[next].replace(
 				/text\s*\r?$/,
 				options === undefined
@@ -63,11 +69,17 @@ export function remarkFileTree() {
 			if (!('children' in node)) return;
 			for (let index = 0; index < node.children.length; index++) {
 				const child = node.children[index];
-				if (child.type === 'code' && (child.lang === 'godeco-file-tree' || child.lang === 'godeco-file-tree-options')) {
+				if (
+					child.type === 'code' &&
+					(child.lang === 'godeco-file-tree' || child.lang === 'godeco-file-tree-options')
+				) {
 					const separator = child.value.indexOf('\n');
 					const withOptions = child.lang === 'godeco-file-tree-options';
-					if (withOptions && separator < 0) throw new Error('File tree with options must not be empty');
-					const options = withOptions ? decodeURIComponent(child.value.slice(0, separator)) : '{}';
+					if (withOptions && separator < 0)
+						throw new Error('File tree with options must not be empty');
+					const options = withOptions
+						? decodeURIComponent(child.value.slice(0, separator))
+						: '{}';
 					const source = withOptions ? child.value.slice(separator + 1) : child.value;
 					parseFileTree(source, options);
 					const component: MdxJsxFlowElement = {

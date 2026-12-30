@@ -66,7 +66,9 @@
 					<div class={['grid', routes.length > 4 ? 'grid-flow-col grid-rows-4' : '']}>
 						{#each routes as route (route.path ?? route.href)}
 							{@const Icon =
-								typeof route.icon === 'string' ? getLucideIcon(route.icon) : route.icon}
+								typeof route.icon === 'string'
+									? getLucideIcon(route.icon)
+									: route.icon}
 							<Button
 								variant="link"
 								class="w-fit justify-start p-2"

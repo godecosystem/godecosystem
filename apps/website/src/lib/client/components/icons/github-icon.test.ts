@@ -40,14 +40,22 @@ describe('GithubIcon', () => {
 
 	it('forwards stroke options and allows an explicit fill override', () => {
 		const { container } = render(GithubIcon, {
-			props: { color: 'red', fill: 'gold', stroke: 'black', strokeWidth: 3, nonScalingStroke: true }
+			props: {
+				color: 'red',
+				fill: 'gold',
+				stroke: 'black',
+				strokeWidth: 3,
+				nonScalingStroke: true
+			}
 		});
 		const svg = container.querySelector('svg');
 
 		expect(svg?.getAttribute('fill')).toBe('gold');
 		expect(svg?.getAttribute('stroke')).toBe('black');
 		expect(svg?.getAttribute('stroke-width')).toBe('3');
-		expect(svg?.querySelector('path')?.getAttribute('vector-effect')).toBe('non-scaling-stroke');
+		expect(svg?.querySelector('path')?.getAttribute('vector-effect')).toBe(
+			'non-scaling-stroke'
+		);
 	});
 
 	it('uses Lucide context defaults', () => {

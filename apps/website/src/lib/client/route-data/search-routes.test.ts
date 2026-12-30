@@ -24,7 +24,8 @@ describe('route search groups', () => {
 			group: main
 		};
 		const view: ExtendedRouteMetadata = {
-			href: '/features/view',
+			href: '/docs/[...slug]',
+			path: '/docs/view',
 			title: 'View transitions',
 			description: 'See examples',
 			keywords: ['animation'],
@@ -33,26 +34,33 @@ describe('route search groups', () => {
 		main.routes.push(home);
 		main.subGroups = { Examples: examples };
 		examples.routes.push(view);
-		const routes: RouteLookup = { '/': home, '/features/view': view };
+		const routes: RouteLookup = { '/': home, '/docs/[...slug]': view };
 
 		const result = toSearchGroup(main, routes);
 
 		expect(result.title).toBe('Main');
 		expect(result.keywords).toEqual(['starter']);
-		expect(result.associatedItem).toMatchObject({ href: '/', title: 'Home' });
+		expect(result.associatedItem).toMatchObject({
+			href: '/',
+			title: 'Home'
+		});
 		expect(result.items).toEqual([]);
 		expect(result.subGroups).toMatchObject([
 			{
 				title: 'Examples',
 				items: [
 					{
-						href: '/features/view',
+						href: '/docs/view',
 						title: 'View transitions',
 						keywords: ['animation']
 					}
 				]
 			}
 		]);
+		expect(
+			toSearchGroup(main, routes, (route) => `/base${route.path ?? route.href}`)
+				.subGroups?.[0].items[0].href
+		).toBe('/base/docs/view');
 	});
 
 	it('reports a landing route missing from the lookup', () => {
@@ -66,23 +74,23 @@ describe('route search groups', () => {
 		const group: RouteGroup = { title: 'Components', routes: [] };
 		group.routes.push(
 			{
-				href: '/features/components/[slug]',
-				path: '/features/components/button',
+				href: '/docs/[...slug]',
+				path: '/docs/components/button',
 				title: 'Button',
 				description: 'Component',
 				group
 			},
 			{
-				href: '/features/components/[slug]',
-				path: '/features/components/switch',
+				href: '/docs/[...slug]',
+				path: '/docs/components/switch',
 				title: 'Switch',
 				description: 'Component',
 				group
 			}
 		);
 		expect(toSearchGroup(group, {}).items.map((item) => item.href)).toEqual([
-			'/features/components/button',
-			'/features/components/switch'
+			'/docs/components/button',
+			'/docs/components/switch'
 		]);
 	});
 });

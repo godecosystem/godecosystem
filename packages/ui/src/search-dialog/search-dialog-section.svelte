@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Snippet } from "svelte";
-	import { type Component } from "svelte";
+	import type { Snippet } from 'svelte';
+	import { type Component } from 'svelte';
 
-	import Highlighter from "../highlighter";
+	import Highlighter from '../highlighter';
 
 	type Props = {
 		children: Snippet;
@@ -12,16 +12,14 @@
 		action?: Snippet;
 	};
 
-	let { children, title, icon: Icon, query = "", action }: Props = $props();
+	let { children, title, icon: Icon, query = '', action }: Props = $props();
 </script>
 
 <section class="group">
 	<header class="pointer-events-none sticky top-0 z-10">
-		<div
-			class="bg-background pointer-events-auto flex items-center gap-2 px-0 pt-4"
-		>
+		<div class="bg-background pointer-events-auto flex items-center gap-2 px-0 pt-4">
 			{#if Icon}
-				{#if typeof Icon === "string"}
+				{#if typeof Icon === 'string'}
 					<span class="size-4 shrink-0">{Icon}</span>
 				{:else}
 					<Icon class="size-4 shrink-0" />

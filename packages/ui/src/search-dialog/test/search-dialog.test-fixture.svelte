@@ -20,13 +20,29 @@
 			title: 'Pages',
 			items: [
 				{ href: '/settings', title: 'Settings', description: 'Manage your preferences.' },
-				{ href: '/profile', title: 'Profile', description: 'Update your profile.' }
+				{
+					href: '/profile',
+					title: 'Profile',
+					description: 'Update your profile.',
+					icon: 'P'
+				}
 			]
 		},
 		{
 			id: 'documents',
 			title: 'Documents',
-			items: [],
+			items: [
+				{
+					href: '/documents/overview',
+					title: 'Overview',
+					description: 'Browse documents.'
+				},
+				{
+					href: '/documents/reference',
+					title: 'Reference',
+					description: 'Document reference.'
+				}
+			],
 			subGroups: [
 				{
 					id: 'resumes',
@@ -67,7 +83,12 @@
 		{#if headerActions}
 			<SearchDialogContent>
 				{#snippet groupAction({ item, title, props })}
-					<a {...props} href={item.href} aria-label={`View all ${title}`} data-search-dialog-link>
+					<a
+						{...props}
+						href={item.href}
+						aria-label={`View all ${title}`}
+						data-search-dialog-link
+					>
 						View All
 					</a>
 				{/snippet}

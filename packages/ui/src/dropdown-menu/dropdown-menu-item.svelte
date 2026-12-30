@@ -5,7 +5,7 @@
 		base: 'group/dropdown-menu-item flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium transition-[translate,box-shadow] select-none active:translate-y-px data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
 		variants: {
 			variant: {
-				default: 'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
+				default: 'data-highlighted:bg-muted data-highlighted:text-foreground',
 				destructive: 'text-destructive data-highlighted:bg-destructive/10'
 			}
 		},

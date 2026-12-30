@@ -1,6 +1,7 @@
+import type { IconName } from '#lib/shared/route-data/index.js';
+
 import { defineDocNavigation } from '../../route-data/docs/doc-navigation.js';
 import type { DocTab } from '../../route-data/docs/doc-navigation.js';
-import type { IconName } from '#lib/shared/route-data/index.js';
 
 export const docNavigation = defineDocNavigation({
 	tabs: [
@@ -15,10 +16,23 @@ export const docNavigation = defineDocNavigation({
 					combineHref: false,
 					pages: [
 						{ title: 'Introduction', icon: 'book-open-check', slug: 'docs/commands' },
-						{ title: 'Quick Start', icon: 'rocket', fileName: 'installation.md', slug: 'docs/commands/installation' }
+						{
+							title: 'Quick Start',
+							icon: 'rocket',
+							fileName: 'installation.md',
+							slug: 'docs/commands/installation'
+						}
 					]
 				},
-				{ title: 'Commands', pages: [{ title: 'Definitions' }, { title: 'Arguments' }, { title: 'Results' }, 'loadRest'] },
+				{
+					title: 'Commands',
+					pages: [
+						{ title: 'Definitions' },
+						{ title: 'Arguments' },
+						{ title: 'Results' },
+						'loadRest'
+					]
+				},
 				{ title: 'Integration', pages: 'auto' },
 				{ title: 'Advanced', pages: 'auto' }
 			]
@@ -33,11 +47,18 @@ export const docNavigation = defineDocNavigation({
 					showTitle: false,
 					combineHref: false,
 					pages: [
-						{ title: 'Introduction', icon: 'book-open-check', slug: 'docs/git-version' },
+						{
+							title: 'Introduction',
+							icon: 'book-open-check',
+							slug: 'docs/git-version'
+						},
 						{ title: 'Quick Start', icon: 'rocket' }
 					]
 				},
-				{ title: 'Versioning', pages: [{ title: 'Git Versioning' }, { title: 'Formats' }, 'loadRest'] },
+				{
+					title: 'Versioning',
+					pages: [{ title: 'Git Versioning' }, { title: 'Formats' }, 'loadRest']
+				},
 				{ title: 'Exports', pages: 'auto' }
 			]
 		},
@@ -75,7 +96,14 @@ export const docNavigation = defineDocNavigation({
 					]
 				},
 				{ title: 'Settings', pages: 'auto' },
-				{ title: 'Saving and Editing', pages: [{ title: 'Persistence' }, { title: 'Editing Sessions' }, 'loadRest'] },
+				{
+					title: 'Saving and Editing',
+					pages: [
+						{ title: 'Saving Settings', fileName: 'persistence.md' },
+						{ title: 'Editing Sessions' },
+						'loadRest'
+					]
+				},
 				{ title: 'Building a Settings UI', pages: 'auto' },
 				{ title: 'Customization', pages: 'auto' }
 			]
@@ -91,18 +119,36 @@ export const docNavigation = defineDocNavigation({
 					combineHref: false,
 					pages: [
 						{ title: 'Introduction', icon: 'book-open-check', slug: 'docs/ui' },
-						{ title: 'Quick Start', icon: 'rocket', fileName: 'installation.md', slug: 'docs/ui/installation' }
+						{
+							title: 'Quick Start',
+							icon: 'rocket',
+							fileName: 'installation.md',
+							slug: 'docs/ui/installation'
+						}
 					]
 				},
-				{ title: 'Components', pages: [{ title: 'Tooltip' }, { title: 'Popover' }, { title: 'Dialog' }, 'loadRest'] },
+				{
+					title: 'Components',
+					pages: [
+						{ title: 'Tooltip' },
+						{ title: 'Popover' },
+						{ title: 'Dialog' },
+						'loadRest'
+					]
+				},
 				{ title: 'Positioning', pages: 'auto' }
 			]
 		}
 	]
 });
 
-export function getConfiguredTabs(): (DocTab & { slug: string; repository: string; icon?: IconName })[] {
-	if (!Array.isArray(docNavigation.tabs)) throw new Error('Addon documentation requires configured tabs');
+export function getConfiguredTabs(): (DocTab & {
+	slug: string;
+	repository: string;
+	icon?: IconName;
+})[] {
+	if (!Array.isArray(docNavigation.tabs))
+		throw new Error('Addon documentation requires configured tabs');
 	const slugs = new Set<string>();
 	return docNavigation.tabs.map((tab) => {
 		const slug = tab.title.trim().toLowerCase().replace(/\s+/g, '-');
@@ -110,7 +156,9 @@ export function getConfiguredTabs(): (DocTab & { slug: string; repository: strin
 			throw new Error(`Invalid documentation tab: ${tab.title}`);
 		}
 		slugs.add(slug);
-		const icon = tab.icon?.replace(/(^|-)([a-z])/g, (_, _separator: string, letter: string) => letter.toUpperCase());
+		const icon = tab.icon?.replace(/(^|-)([a-z])/g, (_, _separator: string, letter: string) =>
+			letter.toUpperCase()
+		);
 		return { ...tab, slug, repository: `godeco-${slug}`, icon: icon as IconName | undefined };
 	});
 }

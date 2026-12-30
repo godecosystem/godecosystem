@@ -17,8 +17,8 @@ const config = vi.hoisted(() => {
 	return {
 		routeDefinitions: {
 			'/': { title: 'Home', description: 'Home page', icon: 'House', access: 'public' },
-			'/features/view': example,
-			'/features/components/[slug]': {
+			'/docs': example,
+			'/docs/[...slug]': {
 				title: 'Component documentation',
 				description: 'Component page',
 				icon: 'Layers',
@@ -29,7 +29,7 @@ const config = vi.hoisted(() => {
 			Main: {
 				href: '/',
 				routes: mainRoutes,
-				subGroups: { Examples: { routes: ['/features/view'], icon: 'Layers' } }
+				subGroups: { Examples: { routes: ['/docs'], icon: 'Layers' } }
 			}
 		}
 	};
@@ -38,27 +38,27 @@ const config = vi.hoisted(() => {
 vi.mock('../config/routes/routes.config', () => config);
 const entries = vi.hoisted(() => ({
 	values: [
-		{ title: 'Button', path: '/features/components/button' },
-		{ title: 'Switch', path: '/features/components/switch' }
+		{ title: 'Button', path: '/docs/components/button' },
+		{ title: 'Switch', path: '/docs/components/switch' }
 	]
 }));
 vi.mock('../config/routes/route-entries.config', () => ({
-	routeEntries: { '/features/components/[slug]': () => entries.values }
+	routeEntries: { '/docs/[...slug]': () => entries.values }
 }));
 
 const guest = { isLoggedIn: false, effectiveRoles: [] };
 const member = { isLoggedIn: true, effectiveRoles: ['member'] };
 
 beforeEach(() => {
-	config.routeDefinitions['/features/view'].access = 'public';
-	config.routeDefinitions['/features/view'].accessRule = undefined;
-	config.routeDefinitions['/features/components/[slug]'].access = 'public';
+	config.routeDefinitions['/docs'].access = 'public';
+	config.routeDefinitions['/docs'].accessRule = undefined;
+	config.routeDefinitions['/docs/[...slug]'].access = 'public';
 	config.routeGroupDefinitions.Main.href = '/';
 	config.routeGroupDefinitions.Main.routes = [];
-	config.routeGroupDefinitions.Main.subGroups.Examples.routes = ['/features/view'];
+	config.routeGroupDefinitions.Main.subGroups.Examples.routes = ['/docs'];
 	entries.values = [
-		{ title: 'Button', path: '/features/components/button' },
-		{ title: 'Switch', path: '/features/components/switch' }
+		{ title: 'Button', path: '/docs/components/button' },
+		{ title: 'Switch', path: '/docs/components/switch' }
 	];
 });
 
@@ -76,7 +76,7 @@ describe('getAllowedRouteGroups', () => {
 					Examples: {
 						title: 'Examples',
 						icon: 'Layers',
-						routes: [{ href: '/features/view', title: 'Example', icon: 'Layers' }]
+						routes: [{ href: '/docs', title: 'Example', icon: 'Layers' }]
 					}
 				}
 			}
@@ -88,7 +88,7 @@ describe('getAllowedRouteGroups', () => {
 	});
 
 	it('hides restricted routes when auth is disabled and retains a public landing-only group', () => {
-		config.routeDefinitions['/features/view'].access = 'member';
+		config.routeDefinitions['/docs'].access = 'member';
 		const groups = getAllowedRouteGroups(member, false);
 
 		expect(groups).toHaveLength(1);
@@ -97,8 +97,8 @@ describe('getAllowedRouteGroups', () => {
 	});
 
 	it('filters nested routes using the authenticated visitor roles', () => {
-		config.routeDefinitions['/features/view'].access = ['member', 'admin'];
-		config.routeDefinitions['/features/view'].accessRule = 'all';
+		config.routeDefinitions['/docs'].access = ['member', 'admin'];
+		config.routeDefinitions['/docs'].accessRule = 'all';
 		expect(getAllowedRouteGroups(member, true)[0]?.subGroups).toBeUndefined();
 
 		const admin = { isLoggedIn: true, effectiveRoles: ['member', 'admin'] };
@@ -106,8 +106,8 @@ describe('getAllowedRouteGroups', () => {
 	});
 
 	it('does not expose a restricted landing route when its group has public children', () => {
-		config.routeDefinitions['/features/view'].access = 'guest';
-		config.routeGroupDefinitions.Main.href = '/features/view';
+		config.routeDefinitions['/docs'].access = 'guest';
+		config.routeGroupDefinitions.Main.href = '/docs';
 		config.routeGroupDefinitions.Main.subGroups.Examples.routes = ['/'];
 
 		const group = getAllowedRouteGroups(guest, false)[0];
@@ -117,11 +117,11 @@ describe('getAllowedRouteGroups', () => {
 	});
 
 	it('rejects duplicate membership, even when the route would be filtered out', () => {
-		config.routeDefinitions['/features/view'].access = 'admin';
-		config.routeGroupDefinitions.Main.routes = ['/features/view'];
+		config.routeDefinitions['/docs'].access = 'admin';
+		config.routeGroupDefinitions.Main.routes = ['/docs'];
 
 		expect(() => getAllowedRouteGroups(guest, false)).toThrow(
-			'Route "/features/view" belongs to multiple groups: "Main" and "Main.Examples".'
+			'Route "/docs" belongs to multiple groups: "Main" and "Main.Examples".'
 		);
 		expect(() => getSeoRouteGroups()).toThrow('belongs to multiple groups');
 	});
@@ -139,23 +139,21 @@ describe('getAllowedRouteGroups', () => {
 	});
 
 	it('expands registered dynamic entries and applies the template access policy', () => {
-		config.routeGroupDefinitions.Main.subGroups.Examples.routes = [
-			'/features/components/[slug]'
-		];
+		config.routeGroupDefinitions.Main.subGroups.Examples.routes = ['/docs/[...slug]'];
 		const group = getAllowedRouteGroups(guest, false)[0]?.subGroups?.Examples;
 		expect(group?.routes).toMatchObject([
 			{
-				href: '/features/components/[slug]',
-				path: '/features/components/button',
+				href: '/docs/[...slug]',
+				path: '/docs/components/button',
 				title: 'Button'
 			},
 			{
-				href: '/features/components/[slug]',
-				path: '/features/components/switch',
+				href: '/docs/[...slug]',
+				path: '/docs/components/switch',
 				title: 'Switch'
 			}
 		]);
-		expect(group?.routeTemplates).toMatchObject([{ href: '/features/components/[slug]' }]);
+		expect(group?.routeTemplates).toMatchObject([{ href: '/docs/[...slug]' }]);
 		const navigation = getAllowedNavigation(
 			[{ type: 'group', name: 'Main.Examples' }],
 			guest,
@@ -164,16 +162,14 @@ describe('getAllowedRouteGroups', () => {
 		expect(navigation.mobileSidebarItems).toMatchObject([
 			{ items: [{ route: { title: 'Button' } }, { route: { title: 'Switch' } }] }
 		]);
-		config.routeDefinitions['/features/components/[slug]'].access = 'member';
+		config.routeDefinitions['/docs/[...slug]'].access = 'member';
 		expect(getAllowedRouteGroups(guest, true)[0]?.subGroups).toBeUndefined();
 		expect(getAllowedRouteGroups(member, true)[0]?.subGroups?.Examples?.routes).toHaveLength(2);
 		expect(getSeoRouteGroups()[0]?.subGroups).toBeUndefined();
 	});
 
 	it('rejects duplicate and external entry paths', () => {
-		config.routeGroupDefinitions.Main.subGroups.Examples.routes = [
-			'/features/components/[slug]'
-		];
+		config.routeGroupDefinitions.Main.subGroups.Examples.routes = ['/docs/[...slug]'];
 		entries.values[1] = { title: 'Duplicate', path: entries.values[0].path };
 		expect(() => getAllowedRouteGroups(guest, false)).toThrow('Duplicate entry path');
 		entries.values[1] = { title: 'External', path: 'https://other.example/component' };
@@ -181,12 +177,10 @@ describe('getAllowedRouteGroups', () => {
 	});
 
 	it('preserves a provider’s base path and handles an empty entry list', () => {
-		config.routeGroupDefinitions.Main.subGroups.Examples.routes = [
-			'/features/components/[slug]'
-		];
-		entries.values = [{ title: 'Button', path: '/base/features/components/button' }];
+		config.routeGroupDefinitions.Main.subGroups.Examples.routes = ['/docs/[...slug]'];
+		entries.values = [{ title: 'Button', path: '/base/docs/components/button' }];
 		const group = getAllowedRouteGroups(guest, false)[0]?.subGroups?.Examples;
-		expect(group?.routes[0]?.path).toBe('/base/features/components/button');
+		expect(group?.routes[0]?.path).toBe('/base/docs/components/button');
 		entries.values = [];
 		const empty = getAllowedRouteGroups(guest, false)[0]?.subGroups?.Examples;
 		expect(empty?.routes).toEqual([]);
@@ -210,7 +204,7 @@ describe('canAccessRoute', () => {
 
 	describe('getAllowedNavigation', () => {
 		it('resolves and filters header entries independently from the mobile menu', () => {
-			config.routeDefinitions['/features/view'].access = 'member';
+			config.routeDefinitions['/docs'].access = 'member';
 			const header = [
 				{ type: 'group', name: 'Main.Examples' },
 				{ type: 'route', href: '/' }
@@ -260,14 +254,14 @@ describe('canAccessRoute', () => {
 		});
 
 		it('filters unauthorized items and removes empty sections without leaking their titles', () => {
-			config.routeDefinitions['/features/view'].access = 'member';
+			config.routeDefinitions['/docs'].access = 'member';
 			const entries = [
 				{
 					type: 'section',
 					title: 'Secret',
 					items: [{ type: 'group', name: 'Main.Examples' }]
 				},
-				{ type: 'route', href: '/features/view' }
+				{ type: 'route', href: '/docs' }
 			] as const;
 			expect(getAllowedNavigation(entries, guest, true).mobileSidebarItems).toEqual([]);
 			expect(getAllowedNavigation(entries, member, true).mobileSidebarItems).toHaveLength(2);
@@ -277,17 +271,17 @@ describe('canAccessRoute', () => {
 		it('resolves a route that is not assigned to a group', () => {
 			config.routeGroupDefinitions.Main.subGroups.Examples.routes = [];
 			const { mobileSidebarItems: items } = getAllowedNavigation(
-				[{ type: 'route', href: '/features/view' }],
+				[{ type: 'route', href: '/docs' }],
 				guest,
 				false
 			);
-			expect(items).toMatchObject([{ type: 'route', route: { href: '/features/view' } }]);
+			expect(items).toMatchObject([{ type: 'route', route: { href: '/docs' } }]);
 		});
 
 		it('keeps section identities distinct and stable when access filtering changes', () => {
-			config.routeDefinitions['/features/view'].access = 'member';
+			config.routeDefinitions['/docs'].access = 'member';
 			const entries = [
-				{ type: 'route', href: '/features/view' },
+				{ type: 'route', href: '/docs' },
 				{ type: 'group', name: 'Main' },
 				{ type: 'group', name: 'Main' }
 			] as const;

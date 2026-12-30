@@ -10,7 +10,7 @@ Head metadata for pages: title, canonical URL, Open Graph and Twitter tags, and 
 
 ## Usage
 
-The website's root layout renders the default metadata. Replace that instance when adding page-specific metadata to avoid duplicate head tags. Its origin comes from the current request, so configure the deployment's public origin correctly behind a proxy.
+The website's root layout renders the default metadata, except on documentation pages that render their own instance. Replace the default instance when adding page-specific metadata to avoid duplicate head tags. The website uses its configured public origin for canonical and social URLs, including during prerendering.
 
 ```svelte
 <script lang="ts">

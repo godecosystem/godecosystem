@@ -22,8 +22,9 @@ describe('documentation actions', () => {
 		Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
 		render(DocActions, { props });
 
-		expect(screen.getByRole('link', { name: 'View Commands on GitHub' }).getAttribute('href'))
-			.toBe(props.github);
+		expect(
+			screen.getByRole('link', { name: 'View Addon on GitHub' }).getAttribute('href')
+		).toBe(props.github);
 		await fireEvent.click(screen.getByRole('button', { name: 'Copy Page' }));
 		await waitFor(() => expect(writeText).toHaveBeenCalledWith(props.source));
 		expect(screen.getByRole('button', { name: 'Copied!' })).toBeTruthy();

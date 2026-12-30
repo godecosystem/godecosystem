@@ -1,5 +1,8 @@
-import type { SidebarItemDefinition } from '../../route-data';
+import type { AccessContext, SidebarItemDefinition } from '../../route-data';
 import type { routeDefinitions } from './routes.config';
+
+export const siteAccessContext: AccessContext = { isLoggedIn: false, effectiveRoles: [] };
+export const siteAuthEnabled = false;
 
 export const mobileSidebarItems = [
 	{ type: 'route', href: '/' },

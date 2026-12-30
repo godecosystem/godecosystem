@@ -195,7 +195,10 @@ No separate component stylesheet is required.
 Customize inherited layout values using Tailwind:
 
 ```svelte
-<Tree.Root aria-label="Files" class="[--tree-indent:1.25rem] [--tree-inset:0.75rem] [--tree-icon-size:1.25rem]">
+<Tree.Root
+	aria-label="Files"
+	class="[--tree-icon-size:1.25rem] [--tree-indent:1.25rem] [--tree-inset:0.75rem]"
+>
 	<!-- Groups and items -->
 </Tree.Root>
 ```

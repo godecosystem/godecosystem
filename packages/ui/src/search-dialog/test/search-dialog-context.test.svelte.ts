@@ -16,12 +16,12 @@ afterEach(() => {
 	for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
-function createSearch(description: string, options: SearchOptions = {}) {
+function createSearch(description: string, options: SearchOptions = {}, content?: string) {
 	let search: Search<Href> | undefined;
 	const groups: GroupInputData<Href>[] = [
 		{
 			title: 'Documentation',
-			items: [{ href: '/docs', title: 'Documentation', description }]
+			items: [{ href: '/docs', title: 'Documentation', description, content }]
 		}
 	];
 	cleanups.push(
@@ -39,6 +39,24 @@ function createSearch(description: string, options: SearchOptions = {}) {
 }
 
 describe('description snippets', () => {
+	it('shows descriptions by default and matching content when the description does not match', () => {
+		const content = `${'a'.repeat(100)} needle ${'b'.repeat(100)}`;
+		const search = createSearch('Brief description', {}, content);
+
+		expect(search.getDefaultResults().get('Documentation')?.items[0]?.description).toBe(
+			'Brief description'
+		);
+		expect(search.getResults('needle').get('Documentation')?.items[0]?.description).toContain(
+			'needle'
+		);
+		expect(search.getResults('brief').get('Documentation')?.items[0]?.description).toBe(
+			'Brief description'
+		);
+		expect(search.getResults('Documentation').get('Documentation')?.items[0]?.description).toBe(
+			'Brief description'
+		);
+	});
+
 	it('uses the utility defaults for both result paths when no options are supplied', () => {
 		const description = `search ${'a'.repeat(180)}`;
 		const search = createSearch(description);

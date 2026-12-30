@@ -16,10 +16,10 @@
 					title: 'Examples',
 					routes: [
 						{
-							href: '/features/view',
+							href: '/docs',
 							title: 'Example',
 							description: 'Example',
-							icon: 'Layers'
+							icon: 'Book'
 						}
 					]
 				}
@@ -34,6 +34,6 @@
 	<span data-testid="active-route">{routes.activeRoute?.title ?? 'none'}</span>
 	<span data-testid="active-icon">{routes.activeRoute?.icon ? 'resolved' : 'missing'}</span>
 	<span data-testid="nested-route">{routes.getGroup('Main.Examples')?.routes[0]?.title}</span>
-	<button onclick={() => goto(resolve('/(app)/features/view'))}>Navigate to example</button>
+	<button onclick={() => goto(resolve('/(app)/docs'))}>Navigate to example</button>
 	<button onclick={() => (groups = [])}>Clear route groups</button>
 </div>

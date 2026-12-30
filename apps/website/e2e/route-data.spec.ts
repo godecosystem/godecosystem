@@ -1,24 +1,15 @@
 import { expect, test } from 'playwright/test';
 
+import { appConfig } from '../src/lib/shared/config/app/app.config';
+
 const basePath = process.env.SITE_BASE_PATH ?? '';
 
-test('lists feature routes and subgroup landing pages on the home page', async ({ page }) => {
+test('links the home page to documentation', async ({ page }) => {
 	await page.goto(`${basePath}/`);
-	const features = page.getByRole('region', { name: 'Features' });
-	await expect(features.getByRole('link')).toHaveCount(4);
-	for (const [title, path] of [
-		['View transitions', '/features/view'],
-		['Forms', '/features/form'],
-		['Markdown rendering', '/features/markdown'],
-		['Components', '/features/components']
-	]) {
-		await expect(features.getByRole('link', { name: title })).toHaveAttribute(
-			'href',
-			`${basePath}${path}`
-		);
-	}
-	await page.getByRole('link', { name: 'Explore features' }).click();
-	await expect(page).toHaveURL(/#features$/);
+	await expect(page.getByRole('link', { name: 'Explore Documentation' })).toHaveAttribute(
+		'href',
+		`${basePath}/docs`
+	);
 });
 
 test('serves public route data and discovers it in the static endpoints', async ({ request }) => {
@@ -26,18 +17,15 @@ test('serves public route data and discovers it in the static endpoints', async 
 	expect(response.ok()).toBe(true);
 	const data = await response.text();
 	expect(data).toContain('routeGroups');
-	expect(data).toContain('examples/view');
-	expect(data).toContain('Layers');
+	expect(data).toContain('Documentation');
 
 	const sitemap = await request.get(`${basePath}/sitemap.xml`);
 	expect(sitemap.ok()).toBe(true);
-	expect(await sitemap.text()).toContain(`https://example.com${basePath}/features/view`);
+	expect(await sitemap.text()).toContain(`${appConfig.origin}${basePath}/docs`);
 
 	const llms = await request.get(`${basePath}/llms.txt`);
 	expect(llms.ok()).toBe(true);
-	expect(await llms.text()).toContain(
-		`[View transitions](https://example.com${basePath}/features/view)`
-	);
+	expect(await llms.text()).toContain(`[Documentation](${appConfig.origin}${basePath}/docs)`);
 });
 
 test('keeps route context and icons reactive across client navigation', async ({ page }) => {
@@ -67,9 +55,7 @@ test('keeps route context and icons reactive across client navigation', async ({
 	await expect(page.getByTestId('active-route')).toHaveText('none');
 });
 
-test('renders a standalone route and an expandable configured group in the mobile menu', async ({
-	page
-}) => {
+test('renders documentation navigation in the mobile menu', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(`${basePath}/`);
 	const dialog = page.getByRole('dialog');
@@ -82,34 +68,36 @@ test('renders a standalone route and an expandable configured group in the mobil
 	await expect(dialog.getByRole('link', { name: 'Home' })).toBeVisible();
 	await expect(dialog.getByRole('button', { name: 'Overview' })).toHaveCount(0);
 	const home = await dialog.getByRole('link', { name: 'Home' }).locator('..').boundingBox();
-	const examples = await dialog
-		.getByRole('button', { name: 'Examples' })
+	const documentation = await dialog
+		.getByRole('button', { name: 'Documentation' })
 		.locator('xpath=ancestor::li[1]')
 		.boundingBox();
 	expect(home).not.toBeNull();
-	expect(examples).not.toBeNull();
-	if (!home || !examples) throw new Error('Sidebar items have no layout bounds.');
-	expect(Math.round(examples.y - (home.y + home.height))).toBe(12);
-	await dialog.getByRole('button', { name: 'Examples' }).click();
-	await expect(dialog.getByRole('link', { name: 'View transitions' })).toBeVisible();
-	await dialog.getByRole('link', { name: 'View transitions' }).click();
+	expect(documentation).not.toBeNull();
+	if (!home || !documentation) throw new Error('Sidebar items have no layout bounds.');
+	expect(Math.round(documentation.y - (home.y + home.height))).toBe(12);
+	await dialog.getByRole('button', { name: 'Documentation' }).click();
+	const landingLink = dialog.getByRole('link', { name: 'View All Documentation' });
+	await expect(landingLink).toBeVisible();
+	await landingLink.click();
 	await expect(dialog).toBeHidden();
-	await expect(page).toHaveURL(new RegExp(`${basePath}/features/view$`));
+	await expect(page).toHaveURL(new RegExp(`${basePath}/docs$`));
+	await page.waitForLoadState('networkidle');
 
 	await page.getByRole('button', { name: 'Open navigation' }).click();
-	await expect(dialog.getByRole('button', { name: 'Examples' })).toHaveAttribute(
+	await expect(dialog.getByRole('button', { name: 'Documentation' })).toHaveAttribute(
 		'aria-expanded',
 		'true'
 	);
-	await dialog.getByRole('button', { name: 'Examples' }).click();
+	await dialog.getByRole('button', { name: 'Documentation' }).click();
 	await page.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();
 	await page.getByRole('button', { name: 'Open navigation' }).click();
-	await expect(dialog.getByRole('button', { name: 'Examples' })).toHaveAttribute(
+	await expect(dialog.getByRole('button', { name: 'Documentation' })).toHaveAttribute(
 		'aria-expanded',
 		'false'
 	);
-	await dialog.getByRole('button', { name: 'Examples' }).click();
+	await dialog.getByRole('button', { name: 'Documentation' }).click();
 	await page.reload();
 	await expect(async () => {
 		if (!(await dialog.isVisible())) {
@@ -117,7 +105,7 @@ test('renders a standalone route and an expandable configured group in the mobil
 		}
 		await expect(dialog).toBeVisible({ timeout: 1000 });
 	}).toPass();
-	await expect(dialog.getByRole('button', { name: 'Examples' })).toHaveAttribute(
+	await expect(dialog.getByRole('button', { name: 'Documentation' })).toHaveAttribute(
 		'aria-expanded',
 		'false'
 	);
@@ -144,11 +132,11 @@ test('renders nested sidebar sections', async ({ page }) => {
 test('renders configured header navigation from server data', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto(`${basePath}/`);
-	const trigger = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', {
-		name: 'Examples'
-	});
+	const trigger = page
+		.getByRole('navigation', { name: 'Main navigation' })
+		.getByRole('button', { name: 'Documentation' });
 	const example = page.locator('[data-slot="navigation-menu-content-link"]').filter({
-		hasText: 'View transitions'
+		hasText: 'View All Documentation'
 	});
 	await expect(async () => {
 		if (!(await example.isVisible())) {
@@ -157,7 +145,7 @@ test('renders configured header navigation from server data', async ({ page }) =
 		}
 		await expect(example).toBeVisible({ timeout: 1000 });
 	}).toPass();
-	await expect(example).toHaveAttribute('href', `${basePath}/features/view`);
+	await expect(example).toHaveAttribute('href', `${basePath}/docs`);
 	await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Home' })).toHaveAttribute(
 		'href',
 		`${basePath}/`

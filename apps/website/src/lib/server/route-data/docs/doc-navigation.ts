@@ -12,8 +12,7 @@ type Icon = {
  * If 'loadRest' is used, it MUST be the last item in the array and can only appear once.
  */
 export type PageItems<TRole extends string = string> =
-	| DocPage<TRole>[]
-	| readonly [...DocPage<TRole>[], 'loadRest'];
+	DocPage<TRole>[] | readonly [...DocPage<TRole>[], 'loadRest'];
 
 /**
  * Access requirement for docs entries:
@@ -156,8 +155,7 @@ export type DocTabPagesConfig<TRole extends string = string> = DocTabBase<TRole>
 };
 
 export type DocTab<TRole extends string = string> =
-	| DocTabGroupsConfig<TRole>
-	| DocTabPagesConfig<TRole>;
+	DocTabGroupsConfig<TRole> | DocTabPagesConfig<TRole>;
 
 /**
  * Root navigation config when docs are organized by tabs.

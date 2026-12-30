@@ -23,6 +23,11 @@ export type RoutePath = NormalizePath<StripRouteGroups<PageRouteId>>;
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface RouteMetadataExtensions {}
 
+type RouteSeo = {
+	title?: string;
+	description?: string;
+};
+
 /** Public route metadata that can be serialized by a server load. */
 export type RouteMetadataInput<Path extends RoutePath = RoutePath> = Path extends RoutePath
 	? {
@@ -30,6 +35,7 @@ export type RouteMetadataInput<Path extends RoutePath = RoutePath> = Path extend
 			/** Concrete pathname, including the configured base path. */
 			path?: string;
 			title: string;
+			seo?: RouteSeo;
 			description: string;
 			keywords?: string[];
 			image?: string;
@@ -47,6 +53,8 @@ export interface RouteMetadata {
 	path?: string;
 	/** Short label used in navigation and page titles. */
 	title: string;
+	/** Optional SEO overrides for the navigation title and search description. */
+	seo?: RouteSeo;
 	/** Summary used by search and SEO metadata. */
 	description: string;
 	/** Search terms associated with this page. */
