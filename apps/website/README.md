@@ -96,11 +96,11 @@ Put a standalone `godeco:steps` marker before an ordered list to display its ite
 ## GitHub Pages deployment
 
 The [Pages workflow](../../.github/workflows/pages.yml) builds and deploys the site on pushes to `main` or `master`, a manual run, or an `addon-release` repository dispatch.
-In `godecosystem/godeco-site`, set **Settings > Pages > Source** to **GitHub Actions**.
+In `godecosystem/godecosystem`, set **Settings > Pages > Source** to **GitHub Actions**.
 The workflow uses the base path reported by GitHub Pages, and the static build prerenders each discovered page.
 
 Each addon has a `docs-published.yml` workflow that sends the dispatch when a stable release is published; prereleases are ignored.
-Create a fine-grained token with **Contents: read and write** permission for `godecosystem/godeco-site`, and provide it as the `DOCS_DISPATCH_TOKEN` secret to each addon repository, or as an organization secret shared with them.
+Create a fine-grained token with **Contents: read and write** permission for `godecosystem/godecosystem`, and provide it as the `DOCS_DISPATCH_TOKEN` secret to each addon repository, or as an organization secret shared with them.
 The destination repository's workflow must be on its default branch for repository dispatches to run.
 
 Commit and push the site and each addon's docs and workflow separately, then publish stable releases containing the docs for all configured addons.
