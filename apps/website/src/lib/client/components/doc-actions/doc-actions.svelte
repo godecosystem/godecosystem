@@ -17,7 +17,6 @@
 
 	type Props = {
 		github: string;
-		title: string;
 		pagePath: string;
 		markdownPath: string;
 		source: string;
@@ -29,7 +28,7 @@
 		description: string;
 	} & ({ href: string; onclick?: never } | { href?: never; onclick: () => void });
 
-	let { github, title, pagePath, markdownPath, source }: Props = $props();
+	let { github, pagePath, markdownPath, source }: Props = $props();
 
 	let copied = $state(false);
 	let copyError = $state(false);

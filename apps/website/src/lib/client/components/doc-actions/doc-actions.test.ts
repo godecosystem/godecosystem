@@ -5,7 +5,6 @@ import DocActions from './doc-actions.svelte';
 
 const props = {
 	github: 'https://github.com/godecosystem/godeco-commands',
-	title: 'Commands',
 	pagePath: '/base/docs/commands/installation',
 	markdownPath: '/base/docs/commands/installation.md',
 	source: '# Installation\n\nInstall the addon.'

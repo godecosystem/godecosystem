@@ -38,7 +38,6 @@
 			{/if}
 			<DocActions
 				github={data.tab.github}
-				title={data.tab.title}
 				pagePath={resolve('/(app)/docs/[...slug]', {
 					slug: [data.tab.slug, data.slug].filter(Boolean).join('/')
 				})}

@@ -4,7 +4,6 @@
 		type ColumnDef,
 		columnFacetingFeature,
 		columnFilteringFeature,
-		columnSizingFeature,
 		columnVisibilityFeature,
 		createFacetedRowModel,
 		createFacetedUniqueValues,
