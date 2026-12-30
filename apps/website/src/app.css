@@ -1,0 +1,181 @@
+@import '@repo/fonts/nunito-sans.css';
+@import '@repo/fonts/jetbrains-mono.css';
+
+/* import Tailwind CSS and custom utilities */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* include all files in the components package for Tailwind's class compilation */
+@source './../../../packages/ui/**/*.{js,ts,svelte,css}';
+@source './../../../packages/markdown/src/**/*.{ts,svelte}';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	/* breakpoints */
+	--breakpoint-xs: 28rem;
+
+	/* border radii */
+	--radius-xs: calc(0.125rem * var(--radius-ratio));
+	--radius-sm: calc(0.25rem * var(--radius-ratio));
+	--radius-md: calc(0.375rem * var(--radius-ratio));
+	--radius-lg: calc(0.5rem * var(--radius-ratio));
+	--radius-xl: calc(0.75rem * var(--radius-ratio));
+	--radius-2xl: calc(1rem * var(--radius-ratio));
+	--radius-3xl: calc(1.5rem * var(--radius-ratio));
+	--radius-4xl: calc(2rem * var(--radius-ratio));
+	--radius-full: calc(9999px * var(--radius-ratio));
+
+	/* fonts */
+	--font-mono: 'JetBrains Mono', monospace;
+	--font-sans: 'Nunito Sans', sans-serif;
+
+	/* background and surfaces */
+	--color-background: color-mix(in oklch, var(--color-zinc-100), var(--color-zinc-50));
+	--color-foreground: var(--color-zinc-800);
+	--color-card: var(--color-zinc-50);
+	--color-card-foreground: var(--color-zinc-700);
+	--color-popover: var(--color-card);
+	--color-popover-foreground: var(--color-card-foreground);
+	--color-muted: color-mix(in oklch, var(--color-zinc-100) 75%, var(--color-zinc-200));
+	--color-muted-foreground: var(--color-zinc-600);
+
+	/* borders and inputs */
+	--color-border: var(--color-zinc-200);
+	--color-border-active: var(--color-zinc-300);
+	--color-input: var(--color-zinc-200);
+	--color-ring: var(--color-zinc-500);
+
+	/* primary colors */
+	--color-primary: var(--color-blue-600);
+	--color-primary-foreground: var(--color-background);
+
+	/* secondary colors */
+	--color-secondary: var(--color-rose-600);
+	--color-secondary-foreground: var(--color-background);
+
+	/* accent colors */
+	--color-accent: color-mix(in oklch, var(--color-primary) 10%, transparent);
+	--color-accent-foreground: var(--color-primary);
+
+	/* feedback colors */
+	--color-success: var(--color-emerald-600);
+	--color-success-foreground: var(--color-foreground);
+	--color-destructive: var(--color-red-600);
+	--color-destructive-foreground: var(--color-background);
+	--color-warning: var(--color-yellow-600);
+	--color-warning-foreground: var(--color-foreground);
+	--color-info: var(--color-blue-600);
+	--color-info-foreground: var(--color-foreground);
+	--color-important: var(--color-purple-600);
+	--color-important-foreground: var(--color-background);
+
+	/* easings */
+	--ease-in-back: cubic-bezier(0.6, -0.28, 0.735, 0.045);
+	--ease-out-back: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	--ease-in-out-back: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+	/* spacings */
+	--spacing-header-height: 3.5rem;
+	--spacing-header-border: 1px;
+	--spacing-header-total: calc(var(--spacing-header-height) + var(--spacing-header-border));
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+		--radius-ratio: 1;
+		--corner-curve: 1; /* 1 = round, 2 = squircle */
+	}
+
+	.dark {
+		color-scheme: dark;
+
+		/* background and surfaces */
+		--color-background: var(--color-zinc-950);
+		--color-foreground: var(--color-zinc-200);
+		--color-card: color-mix(in oklch, var(--color-zinc-950), var(--color-zinc-900));
+		--color-card-foreground: var(--color-zinc-300);
+		--color-muted: var(--color-zinc-900);
+		--color-muted-foreground: var(--color-zinc-400);
+
+		/* borders and inputs */
+		--color-border: var(--color-zinc-800);
+		--color-border-active: var(--color-zinc-700);
+		--color-input: var(--color-zinc-800);
+		--color-ring: var(--color-zinc-500);
+
+		/* primary colors and actions */
+		--color-primary: var(--color-blue-400);
+
+		/* secondary colors */
+		--color-secondary: var(--color-rose-400);
+
+		/* feedback colors */
+		--color-success: var(--color-emerald-400);
+		--color-success-foreground: var(--color-foreground);
+		--color-destructive: var(--color-red-400);
+		--color-destructive-foreground: var(--color-foreground);
+		--color-warning: var(--color-yellow-400);
+		--color-warning-foreground: var(--color-foreground);
+		--color-info: var(--color-blue-400);
+		--color-info-foreground: var(--color-foreground);
+		--color-important: var(--color-purple-400);
+		--color-important-foreground: var(--color-foreground);
+	}
+
+	body {
+		@apply bg-background text-foreground scrollbar-thumb-border flex min-h-dvh flex-col overflow-x-hidden underline-offset-2;
+	}
+
+	*,
+	*::before,
+	*::after {
+		@apply border-border outline-border;
+		corner-shape: superellipse(var(--corner-curve));
+	}
+
+	:disabled,
+	[aria-disabled='true'] {
+		@apply cursor-default opacity-50;
+	}
+
+	:user-invalid:not([aria-invalid]),
+	[aria-invalid='true'] {
+		@apply border-destructive! focus-visible:ring-destructive/50;
+	}
+
+	:focus-visible {
+		@apply ring-ring/50 outline-ring ring-3 outline-1 -outline-offset-1 transition-[box-shadow,outline-color];
+	}
+
+	.border:focus-visible {
+		@apply border-ring transition-[box-shadow,border-color] outline-none;
+	}
+
+	button,
+	a {
+		@apply cursor-pointer;
+	}
+
+	mark {
+		@apply bg-primary/50 text-inherit;
+	}
+
+	kbd {
+		@apply bg-background rounded-full border px-1.5 text-xs shadow;
+	}
+
+	:not(pre) > code {
+		@apply bg-card rounded border p-1 text-xs wrap-break-word;
+	}
+}
+
+@layer utilities {
+	.container {
+		@apply mx-auto w-full max-w-360;
+	}
+
+	.container-sm {
+		@apply mx-auto w-full max-w-5xl;
+	}
+}

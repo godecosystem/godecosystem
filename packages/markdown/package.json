@@ -1,0 +1,74 @@
+{
+	"name": "@repo/markdown",
+	"version": "0.0.0",
+	"files": [
+		"src",
+		"dist"
+	],
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./config": "./src/config.ts",
+		"./registry": "./src/component-registry.ts",
+		"./renderer": {
+			"types": "./src/renderer/index.ts",
+			"svelte": "./src/renderer/index.ts",
+			"default": "./src/renderer/index.ts"
+		},
+		"./components": {
+			"types": "./src/components/index.ts",
+			"svelte": "./src/components/index.ts",
+			"default": "./src/components/index.ts"
+		},
+		"./plugins/remark": "./src/plugins/remark/index.ts",
+		"./plugins/rehype": "./src/plugins/rehype/index.ts",
+		"./types": "./src/types.ts"
+	},
+	"scripts": {
+		"check": "svelte-check",
+		"lint": "eslint .",
+		"test": "vitest run && vitest run --config vitest.server.config.js"
+	},
+	"dependencies": {
+		"@lucide/svelte": "^1.91.0",
+		"@repo/ui": "workspace:*",
+		"@types/hast": "^3.0.4",
+		"@types/mdast": "^4.0.4",
+		"@types/unist": "^3.0.3",
+		"github-slugger": "^2.0.0",
+		"hast-util-to-string": "^3.0.1",
+		"mdast-util-mdx-jsx": "^3.2.1",
+		"mdast-util-to-hast": "^13.2.0",
+		"mdast-util-to-markdown": "^2.2.6",
+		"rehype-sanitize": "^6.0.0",
+		"rehype-slug": "^6.0.0",
+		"remark-frontmatter": "^5.0.0",
+		"remark-gfm": "^4.0.1",
+		"remark-mdx": "^3.1.1",
+		"remark-parse": "^11.0.0",
+		"remark-rehype": "^11.1.2",
+		"remark-stringify": "^11.0.0",
+		"shiki": "^4.6.0",
+		"unified": "^11.0.5",
+		"unist-util-visit": "^5.2.0",
+		"yaml": "^2.8.1"
+	},
+	"devDependencies": {
+		"@repo/eslint-config": "workspace:*",
+		"@repo/typescript-config": "workspace:*",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@testing-library/svelte": "^5.4.2",
+		"@types/jsdom": "^28.0.0",
+		"@types/node": "^24.0.0",
+		"eslint": "^10.17.0",
+		"jsdom": "^31.3.0",
+		"svelte": "^5.61.0",
+		"svelte-check": "^4.8.0",
+		"typescript": "~6.0.3",
+		"vite": "^8.4.3",
+		"vitest": "^5.1.2"
+	},
+	"peerDependencies": {
+		"svelte": "^5.61.0"
+	}
+}

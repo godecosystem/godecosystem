@@ -1,0 +1,19 @@
+{
+	"name": "@repo/fonts",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"sideEffects": [
+		"**/*.css"
+	],
+	"exports": {
+		"./inter.css": "./src/inter/inter.css",
+		"./jetbrains-mono.css": "./src/jetbrains-mono/jetbrains-mono.css",
+		"./lato.css": "./src/lato/lato.css",
+		"./nunito-sans.css": "./src/nunito-sans/nunito-sans.css"
+	},
+	"devDependencies": {
+		"@repo/eslint-config": "workspace:*",
+		"@repo/typescript-config": "workspace:*"
+	}
+}

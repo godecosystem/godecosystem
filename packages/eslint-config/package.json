@@ -1,0 +1,18 @@
+{
+	"name": "@repo/eslint-config",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": "./index.js",
+	"devDependencies": {
+		"@eslint/config-helpers": "^0.7.0",
+		"@eslint/eslintrc": "^3.3.7",
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.17.0",
+		"eslint-config-turbo": "^2.11.14",
+		"eslint-plugin-storybook": "^11.0.5",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.0",
+		"typescript-eslint": "^8.76.0"
+	}
+}

@@ -1,0 +1,48 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Testing
+coverage
+.vitest
+test-results
+
+# Turbo
+.turbo
+
+# svelte
+.svelte-kit
+
+# Vercel
+.vercel
+
+# Netlify
+.netlify
+
+# Build Outputs
+.next/
+out/
+build
+dist
+storybook-static
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+*.pem

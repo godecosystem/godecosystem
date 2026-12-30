@@ -1,0 +1,17 @@
+{
+	"name": "@repo/utils",
+	"version": "0.0.0",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./code": "./src/code.ts",
+		"./text": "./src/text.ts"
+	},
+	"dependencies": {
+		"shiki": "^4.6.1"
+	},
+	"devDependencies": {
+		"@repo/eslint-config": "workspace:*",
+		"@repo/typescript-config": "workspace:*"
+	}
+}

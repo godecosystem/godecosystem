@@ -1,0 +1,4 @@
+{
+	"extends": ["@repo/typescript-config/svelte.json", "$app/tsconfig"],
+	"exclude": ["build", "node_modules", ".svelte-kit"]
+}

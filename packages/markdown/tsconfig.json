@@ -1,0 +1,9 @@
+{
+	"extends": ["@repo/typescript-config/svelte.json"],
+	"compilerOptions": {
+		"allowArbitraryExtensions": true,
+		"strictNullChecks": true,
+		"types": ["svelte", "node", "vite/client"]
+	},
+	"include": ["./src/**/*.svelte", "./src/**/*.ts"]
+}

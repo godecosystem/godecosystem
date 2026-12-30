@@ -1,0 +1,12 @@
+{
+	"extends": ["//"],
+	"tasks": {
+		"build": {
+			"cache": false,
+			"passThroughEnv": ["GODECO_MODULES", "GITHUB_TOKEN", "GITHUB_PAGES", "SITE_BASE_PATH"]
+		},
+		"dev": {
+			"passThroughEnv": ["GODECO_MODULES", "GITHUB_TOKEN"]
+		}
+	}
+}

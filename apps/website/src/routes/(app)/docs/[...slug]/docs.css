@@ -1,0 +1,21 @@
+@import '$css';
+
+@theme {
+	--spacing-docs-header-height: 2.5rem;
+	--spacing-docs-header-border: 1px;
+	--spacing-docs-header-total: 0px;
+
+	--spacing-combined-header-total: calc(
+		var(--spacing-header-total) + var(--spacing-docs-header-total)
+	);
+}
+
+@layer theme {
+	:root {
+		@variant lg {
+			--spacing-docs-header-total: calc(
+				var(--spacing-docs-header-height) + var(--spacing-docs-header-border)
+			);
+		}
+	}
+}

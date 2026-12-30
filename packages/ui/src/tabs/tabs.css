@@ -1,0 +1,38 @@
+@layer utilities {
+	@supports (anchor-name: --active-tab) and (position-anchor: --active-tab) {
+		:is([data-slot='tabs-list'], [data-slot='code-group-list']):has(
+			> :is([data-slot='tabs-list-indicator'], [data-slot='code-group-indicator'])
+		) {
+			anchor-scope: --active-tab;
+		}
+
+		:is([data-slot='tabs-list'], [data-slot='code-group-list']):has(
+				> :is([data-slot='tabs-list-indicator'], [data-slot='code-group-indicator'])
+			)
+			> :is(
+				[data-slot='tabs-trigger'],
+				[data-slot='code-group-trigger']
+			)[data-state='active'] {
+			anchor-name: --active-tab;
+		}
+
+		:where(
+			:is([data-slot='tabs-list'], [data-slot='code-group-list'])
+				> :is([data-slot='tabs-list-indicator'], [data-slot='code-group-indicator'])
+		) {
+			position-anchor: --active-tab;
+			top: anchor(top);
+			left: anchor(left);
+			width: anchor-size(width);
+			height: anchor-size(height);
+			transition: top, left, width, height;
+			transition-duration: 150ms;
+			transition-timing-function: ease-out;
+		}
+
+		:is([data-slot='tabs-list'], [data-slot='code-group-list'])
+			> :is([data-slot='tabs-list-indicator'], [data-slot='code-group-indicator']) {
+			display: block;
+		}
+	}
+}
