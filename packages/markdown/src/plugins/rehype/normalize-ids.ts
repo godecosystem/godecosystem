@@ -27,13 +27,13 @@ export function rehypeNormalizeIds() {
 			}
 			const oldId = typeof node.properties.id === 'string' ? node.properties.id : undefined;
 			if (oldId === undefined) return;
-			const base = `md-${oldId.replace(/^md-/, '').replace(/[^\p{L}\p{M}\p{N}_-]/gu, '-') || 'section'}`;
+			const base = oldId.replace(/[^\p{L}\p{M}\p{N}_-]/gu, '-') || 'section';
 			let id = base;
 			let suffix = 1;
 			while (usedIds.has(id)) id = `${base}-${suffix++}`;
 			usedIds.add(id);
 			node.properties.id = id;
-			const aliases = [oldId, oldId.replace(/^md-/, ''), id, id.slice(3)];
+			const aliases = [oldId, id];
 			if (/^h[1-6]$/.test(node.tagName)) aliases.push(textContent(node));
 			for (const alias of aliases) {
 				if (!references.has(alias)) references.set(alias, id);

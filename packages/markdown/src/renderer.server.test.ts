@@ -68,7 +68,7 @@ it('renders server-processed Markdown on the server without injecting HTML', asy
 	const processor = createMarkdownProcessor({ syntaxHighlighting: false });
 	const document = await processor.toHast('# Hello\n\n`<script>alert(1)</script>`');
 	const { body } = render(MarkdownRenderer, { props: { document } });
-	expect(body).toContain('id="md-hello"');
+	expect(body).toContain('id="hello"');
 	expect(body).toContain('&lt;script>alert(1)&lt;/script>');
 	expect(body).not.toContain('<script>');
 });
@@ -78,7 +78,7 @@ it('keeps example headings, tables, footnotes and code in the server HTML', asyn
 	const { hast } = await process(source);
 	const { body } = render(MarkdownRenderer, { props: { document: hast } });
 	const document = new JSDOM(body).window.document;
-	expect(document.querySelector('h2#md-headings')).not.toBeNull();
+	expect(document.querySelector('h2#headings')).not.toBeNull();
 	expect(document.querySelector('table tbody tr td')).not.toBeNull();
 	expect(document.querySelector('a[data-footnote-ref]')).not.toBeNull();
 	expect(

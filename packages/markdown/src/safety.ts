@@ -143,7 +143,7 @@ function validProperty(tag: string, key: string, value: unknown): boolean {
 		return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 7;
 	if (key === 'dataCodeStartLine')
 		return typeof value === 'number' && Number.isSafeInteger(value) && value >= 1;
-	if (key === 'id') return typeof value === 'string' && /^md-[\p{L}\p{M}\p{N}_-]+$/u.test(value);
+	if (key === 'id') return typeof value === 'string' && /^[\p{L}\p{M}\p{N}_-]+$/u.test(value);
 	if (key === 'className' || key === 'ariaDescribedBy') {
 		return (
 			typeof value === 'string' ||
@@ -362,7 +362,7 @@ export function elementAttributes(node: Element): Record<string, string | number
 
 export const sanitizeSchema = {
 	tagNames: [...allowedTags],
-	// IDs are prefixed and collision-checked before sanitizing, and checked again on read.
+	// IDs are normalized and collision-checked before sanitizing, and checked again on read.
 	clobber: [],
 	attributes: { '*': globalProperties, ...tagProperties },
 	protocols: { href: ['http', 'https', 'mailto', 'tel'], src: ['http', 'https'] }

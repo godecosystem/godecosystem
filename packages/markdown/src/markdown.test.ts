@@ -373,7 +373,7 @@ describe('Markdown processing and rendering', () => {
 
 		expect(result.metadata.description).toBe('Examples of markdown and the resulting output.');
 		expect(result.bodyMarkdown.trimStart().startsWith('## Headings')).toBe(true);
-		expect(screen.getByRole('heading', { name: /Headings/ }).id).toBe('md-headings');
+		expect(screen.getByRole('heading', { name: /Headings/ }).id).toBe('headings');
 		expect(container.querySelector('table')).not.toBeNull();
 		expect(container.querySelector('input[type="checkbox"]:disabled')).not.toBeNull();
 		expect(container.querySelector('[data-slot="code-block-line"]')).not.toBeNull();
@@ -420,7 +420,47 @@ describe('Markdown processing and rendering', () => {
 		expect(view.container.textContent).toContain('<img src=x onerror=alert(1)>');
 		expect(view.container.querySelector('img')).toBeNull();
 		await view.rerender({ document: second.hast });
-		expect(screen.getByRole('heading', { name: /Updated/ }).id).toBe('md-updated');
+		expect(screen.getByRole('heading', { name: /Updated/ }).id).toBe('updated');
+	});
+
+	it('uses unprefixed heading slugs and resolves local links while keeping IDs unique', async () => {
+		const processor = createMarkdownProcessor({ syntaxHighlighting: false });
+		const document = await processor.toHast(
+			[
+				'## Signals and animations',
+				'## Signals and animations',
+				'[Jump](#signals-and-animations)',
+				'[Heading text](#Signals%20and%20animations)',
+				'## !!!',
+				'## section'
+			].join('\n\n')
+		);
+		const { container } = render(MarkdownRenderer, { document });
+		expect([...container.querySelectorAll('h2')].map((heading) => heading.id)).toEqual([
+			'signals-and-animations',
+			'signals-and-animations-1',
+			'section',
+			'section-1'
+		]);
+		for (const name of ['Jump', 'Heading text'])
+			expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(
+				'#signals-and-animations'
+			);
+	});
+
+	it('rejects malformed and duplicate IDs in serialized documents', () => {
+		const heading = (id: string) => ({
+			type: 'element',
+			tagName: 'h2',
+			properties: { id },
+			children: []
+		});
+		for (const children of [
+			[heading('unsafe id')],
+			[heading('')],
+			[heading('same'), heading('same')]
+		])
+			expect(() => parseHast({ type: 'root', children })).toThrow(MarkdownValidationError);
 	});
 
 	it('renders titled code groups, preserves fence options and switches tabs', async () => {

@@ -145,7 +145,7 @@ Links allow HTTP, HTTPS, mailto, tel, and relative URLs; images allow HTTP, HTTP
 
 The renderer accepts `unknown` and checks the tree, supported tags, attributes, URLs, and limits before creating elements. Text is escaped by Svelte; no raw HTML rendering is used. Only disabled task-list checkboxes are allowed. Custom plugins, renderer components, and resolvers are trusted code and must not introduce unsafe behavior.
 
-Generated IDs use an `md-` prefix, avoid collisions within one document, and have local references updated. Multiple documents on one page can still collide with each other or with host-page IDs; handle namespacing at the application level.
+Generated heading IDs use ordinary GitHub-style slugs, such as `signals-and-animations`, without an added prefix. IDs are normalized, avoid collisions within one document, and have local references updated. Multiple documents on one page can still collide with each other or with host-page IDs; handle namespacing at the application level. Use explicit DOM queries rather than implicit `window` properties to find elements.
 
 The default limits are 100,000 UTF-16 source code units, 20,000 tree nodes, and depth 64. `createMarkdownProcessor` accepts positive integer overrides through `limits`. When increasing limits, pass the same values to `<MarkdownRenderer limits={...} />`. Applications must also enforce their own request-body limits and authorization.
 
