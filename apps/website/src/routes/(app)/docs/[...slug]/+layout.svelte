@@ -125,7 +125,7 @@
 		</Sidebar.Provider>
 
 		<main class="bg-background flex min-w-0 grow flex-col">
-			<div class="top-combined-header-total sticky z-10">
+			<div class="top-combined-header-total sticky z-20">
 				<Collapsible.Root class="bg-background border-b xl:hidden">
 					<div class="flex w-full items-center gap-1">
 						<div class="flex items-center gap-2 pl-3 lg:hidden">
@@ -139,13 +139,13 @@
 							</Button>
 							<Separator orientation="vertical" class="h-6" />
 						</div>
-						<Collapsible.Trigger class="group flex w-full items-center gap-3 p-3">
+						<Collapsible.Trigger
+							class="group flex min-w-0 flex-1 items-center gap-3 p-3"
+						>
 							<TOC.RadialProgress />
-							<div class="flex min-w-0 items-center gap-2 text-sm font-medium">
-								<div class="flex shrink-0 items-center gap-2">
-									<span>{page.data.title}</span>
-									<ChevronRightIcon class="size-4 shrink-0" />
-								</div>
+							<div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium">
+								<span>{page.data.title}</span>
+								<ChevronRightIcon class="size-4 shrink-0" />
 								{#if toc?.activeItem}
 									<span class="truncate">
 										{toc.activeItem.text}
@@ -155,7 +155,7 @@
 								{/if}
 							</div>
 							<ChevronRightIcon
-								class="group-data-[state=open]:text-foreground text-muted-foreground group-hover:text-foreground ml-auto size-4 transition-[rotate,color] group-data-[state=open]:rotate-90"
+								class=" bg-background group-data-[state=open]:text-foreground text-muted-foreground group-hover:text-foreground ml-auto size-4 transition-[rotate,color] group-data-[state=open]:rotate-90"
 							/>
 						</Collapsible.Trigger>
 					</div>

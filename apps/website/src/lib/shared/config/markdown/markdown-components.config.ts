@@ -3,10 +3,17 @@ import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
 import * as Collapsible from '@repo/ui/collapsible';
 
+import GodotExample from '#lib/client/components/godot-example/godot-example.svelte';
 import MarkdownCounter from '#lib/client/components/markdown-example/markdown-counter.svelte';
 import FileTree from '#lib/client/components/markdown-file-tree/file-tree.svelte';
 
 export const markdownComponents = defineMarkdownComponents({
+	'@godeco/docs-example': {
+		GodotExample: {
+			component: GodotExample,
+			props: { scene: { required: true }, title: { required: true } }
+		}
+	},
 	'@godeco/docs-file-tree': {
 		FileTree: { component: FileTree, props: { source: { required: true }, options: {} } }
 	},

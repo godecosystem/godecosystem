@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import {
 	cpSync,
 	existsSync,
@@ -15,6 +14,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import type { Logger, Plugin } from 'vite';
 
 import { getConfiguredTabs } from '../src/lib/server/config/routes/docs.config.ts';
+import { downloadReleases } from './releases.ts';
 
 function syncDirectory(source: string, destination: string) {
 	mkdirSync(destination, { recursive: true });
@@ -71,69 +71,11 @@ export function addonDocs(modulesPath: string | undefined, githubToken?: string)
 	async function syncPublished() {
 		const directory = mkdtempSync(join(tmpdir(), 'godeco-docs-'));
 		try {
-			for (const tab of getConfiguredTabs()) {
-				const headers: Record<string, string> = {
-					Accept: 'application/vnd.github+json',
-					'User-Agent': 'godeco-docs'
-				};
-				if (githubToken) headers.Authorization = `Bearer ${githubToken}`;
-				const response = await fetch(
-					`https://api.github.com/repos/godecosystem/${tab.repository}/releases/latest`,
-					{ headers }
-				);
-				if (response.status === 404) {
-					const repository = await fetch(
-						`https://api.github.com/repos/godecosystem/${tab.repository}`,
-						{ headers }
-					);
-					if (repository.status === 404) {
-						logger.warn(
-							`Repository ${tab.repository} was not found or is inaccessible; skipping its documentation.`
-						);
-						continue;
-					}
-					if (!repository.ok) {
-						throw new Error(
-							`Could not access ${tab.repository}: GitHub returned ${repository.status}`
-						);
-					}
-					logger.warn(
-						`No published stable release for ${tab.repository}; skipping its documentation.`
-					);
-					continue;
-				}
-				if (!response.ok) {
-					throw new Error(
-						`Could not fetch the latest published release for ${tab.repository}: GitHub returned ${response.status}`
-					);
-				}
-				const release: unknown = await response.json();
-				if (
-					!release ||
-					typeof release !== 'object' ||
-					!('tag_name' in release) ||
-					typeof release.tag_name !== 'string' ||
-					!/^v\d+\.\d+\.\d+$/.test(release.tag_name)
-				) {
-					throw new Error(`Invalid stable release tag for ${tab.repository}`);
-				}
-				execFileSync(
-					'git',
-					[
-						'clone',
-						'--quiet',
-						'--depth',
-						'1',
-						'--branch',
-						release.tag_name,
-						'--single-branch',
-						'--',
-						`https://github.com/godecosystem/${tab.repository}.git`,
-						join(directory, tab.repository)
-					],
-					{ stdio: 'pipe', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }
-				);
-			}
+			await downloadReleases(
+				getConfiguredTabs().map((tab) => tab.repository),
+				directory,
+				{ token: githubToken, warn: (message) => logger.warn(message) }
+			);
 			sync(directory);
 		} finally {
 			rmSync(directory, { recursive: true, force: true });

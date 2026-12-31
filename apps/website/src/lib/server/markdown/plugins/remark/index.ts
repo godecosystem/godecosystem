@@ -1,8 +1,9 @@
+import { prepareExamples } from './example.js';
 import { prepareFileTrees } from './file-tree.js';
 import { prepareSteps } from './steps.js';
 
 export function prepareDocMarkdown(source: string): string {
-	return prepareSteps(prepareFileTrees(source));
+	return prepareSteps(prepareFileTrees(prepareExamples(source)));
 }
 
 export function prepareAgentMarkdown(source: string): string {

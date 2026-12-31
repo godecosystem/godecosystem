@@ -5,6 +5,7 @@ This repository is a Bun-managed Turborepo for SvelteKit web development. Keep c
 ## Repository structure
 
 - `apps/website` contains the SvelteKit application.
+- `apps/godot` contains the Godot project that exports the website's live addon demos.
 - `packages/ui` contains reusable Svelte components and Storybook stories.
 - `packages/utils` contains shared utility functions.
 - `packages/fonts` provides bundled font faces.

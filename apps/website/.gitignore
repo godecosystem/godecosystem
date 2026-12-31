@@ -3,6 +3,7 @@ node_modules
 /build
 /.svelte-kit
 /src/lib/server/addon-docs/content
+/static/godot
 /package
 .env
 .env.*

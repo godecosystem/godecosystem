@@ -34,6 +34,7 @@ export const docNavigation = defineDocNavigation({
 					]
 				},
 				{ title: 'Integration', pages: 'auto' },
+				{ title: 'Examples', pages: 'auto' },
 				{ title: 'Advanced', pages: 'auto' }
 			]
 		},

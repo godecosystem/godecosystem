@@ -233,6 +233,7 @@ describe('addon docs manifest', () => {
 			'godeco-commands/commands/arguments',
 			'godeco-commands/commands/results',
 			'godeco-commands/integration/discovery',
+			'godeco-commands/examples/console',
 			'godeco-commands/advanced/configuration',
 			'godeco-git-version/getting-started/introduction',
 			'godeco-git-version/getting-started/quick-start',
@@ -262,7 +263,7 @@ describe('addon docs manifest', () => {
 		const result = createDocsManifest(sources, getConfiguredTabs());
 
 		expect(result.map(({ slug, groups }) => [slug, groups.map(({ title }) => title)])).toEqual([
-			['commands', ['Getting Started', 'Commands', 'Integration', 'Advanced']],
+			['commands', ['Getting Started', 'Commands', 'Integration', 'Examples', 'Advanced']],
 			['git-version', ['Getting Started', 'Versioning', 'Exports']],
 			['router', ['Getting Started', 'Routing', 'Advanced Routing', 'Miscellaneous']],
 			[

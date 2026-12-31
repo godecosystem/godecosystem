@@ -9,6 +9,10 @@
         "turbo": "^2.11.14",
       },
     },
+    "apps/godot": {
+      "name": "@repo/godot",
+      "version": "0.0.0",
+    },
     "apps/website": {
       "name": "@repo/web",
       "version": "0.0.0",
@@ -407,6 +411,8 @@
     "@repo/eslint-config": ["@repo/eslint-config@workspace:packages/eslint-config"],
 
     "@repo/fonts": ["@repo/fonts@workspace:packages/fonts"],
+
+    "@repo/godot": ["@repo/godot@workspace:apps/godot"],
 
     "@repo/markdown": ["@repo/markdown@workspace:packages/markdown"],
 

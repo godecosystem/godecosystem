@@ -29,12 +29,52 @@ jobs:
             - uses: actions/configure-pages@v6
               id: pages
             - run: bun install --frozen-lockfile
+            # The docs and the live examples are built from the same released addons.
+            - name: Download released addons
+              id: addons
+              run: |
+                  bun apps/website/scripts/download-releases.ts "$RUNNER_TEMP/addons"
+                  if compgen -G "$RUNNER_TEMP/addons/*/godot/addons/godeco_ui" > /dev/null ||
+                      compgen -G "$RUNNER_TEMP/addons/*/godot/addons/godeco_commands" > /dev/null; then
+                      echo "examples=true" >> "$GITHUB_OUTPUT"
+                  fi
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+            - name: Restore Godot
+              id: godot
+              if: steps.addons.outputs.examples
+              uses: actions/cache@v6
+              with:
+                  path: |
+                      ~/godot
+                      ~/.local/share/godot/export_templates
+                  key: godot-4.8-stable-web-nothreads
+            - name: Install Godot
+              if: steps.addons.outputs.examples && steps.godot.outputs.cache-hit != 'true'
+              run: |
+                  cd "$RUNNER_TEMP"
+                  release=https://github.com/godotengine/godot/releases/download/4.8-stable
+                  curl -fsSL --retry 3 -O "$release/Godot_v4.8-stable_linux.x86_64.zip"
+                  curl -fsSL --retry 3 -O "$release/Godot_v4.8-stable_export_templates.tpz"
+                  sha256sum -c <<'EOF'
+                  df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  Godot_v4.8-stable_linux.x86_64.zip
+                  b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  Godot_v4.8-stable_export_templates.tpz
+                  EOF
+                  templates="$HOME/.local/share/godot/export_templates/4.8.stable"
+                  mkdir -p "$HOME/godot" "$templates"
+                  unzip -q Godot_v4.8-stable_linux.x86_64.zip -d "$HOME/godot"
+                  unzip -qj Godot_v4.8-stable_export_templates.tpz templates/web_nothreads_release.zip -d "$templates"
+            - name: Export live examples
+              if: steps.addons.outputs.examples
+              run: |
+                  export GODOT_BIN="$HOME/godot/Godot_v4.8-stable_linux.x86_64"
+                  export GODECO_MODULES="$RUNNER_TEMP/addons"
+                  bun run --cwd apps/godot export
             - name: Build site from published addons
-              run: bun run --cwd apps/website build
+              run: GODECO_MODULES="$RUNNER_TEMP/addons" bun run --cwd apps/website build
               env:
                   GITHUB_PAGES: 'true'
                   SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-                  GITHUB_TOKEN: ${{ github.token }}
             - uses: actions/upload-pages-artifact@v5
               with:
                   path: apps/website/build
